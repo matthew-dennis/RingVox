@@ -15,15 +15,22 @@ struct BannerAdView: UIViewRepresentable {
     /// This should be replaced with your actual ad unit ID in production.
     let adUnitID: String
     
+    /// Optional callback when ad finishes loading
+    var onAdLoaded: (() -> Void)?
+    
     /// Creates and configures the UIKit banner view for display in SwiftUI.
     /// - Parameter context: The context provided by SwiftUI for the view representation.
     /// - Returns: A configured GADBannerView ready to display ads.
-    func makeUIView(context: Context) ->  BannerView {
+    func makeUIView(context: Context) -> BannerView {
         // Create a banner view with standard banner size
         let banner = BannerView(adSize: AdSizeBanner)
         
         // Set the ad unit ID that identifies which ad to load
         banner.adUnitID = adUnitID
+        
+        // Set up the coordinator as the delegate to receive ad loading callbacks
+        // The coordinator is created by makeCoordinator() and provided via context
+        banner.delegate = context.coordinator
         
         // Get root view controller to properly present the ad
         // The banner needs a view controller to handle ad interactions
@@ -58,6 +65,11 @@ struct BannerAdView: UIViewRepresentable {
         }
     }
     
+    /// Creates the coordinator for managing ad delegate callbacks
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onAdLoaded: onAdLoaded)
+    }
+    
     /// Attempts to get the root view controller from the current window scene.
     /// - Returns: The root view controller if available, nil otherwise.
     private func getRootViewController() -> UIViewController? {
@@ -77,5 +89,33 @@ struct BannerAdView: UIViewRepresentable {
         }
         
         return nil
+    }
+    
+    /// Coordinator class to handle BannerViewDelegate callbacks
+    class Coordinator: NSObject,    BannerViewDelegate {
+        var onAdLoaded: (() -> Void)?
+        
+        init(onAdLoaded: (() -> Void)?) {
+            self.onAdLoaded = onAdLoaded
+        }
+        
+        func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            print("✅ BannerAdView: Ad loaded successfully")
+            onAdLoaded?()
+            // Notify AdManager that ad is loaded
+            AdManager.shared.isAdLoaded = true
+        }
+        
+        func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+            print("❌ BannerAdView: Failed to load ad - \(error.localizedDescription)")
+            // Even if ad fails, we should still dismiss splash screen after a timeout
+            // Set a timeout to dismiss splash screen if ad doesn't load
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                if !AdManager.shared.isAdLoaded {
+                    print("⚠️ BannerAdView: Ad loading timeout, dismissing splash screen anyway")
+                    AdManager.shared.isAdLoaded = true
+                }
+            }
+        }
     }
 }
