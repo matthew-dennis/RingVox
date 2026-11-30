@@ -87,8 +87,8 @@ These can stop App Store approval or cut ad revenue.
 - [x] **[v1.0] Bundle ID:** **`com.compiledfromsource.RingVox`** (permanent once the app is uploaded to App Store Connect)
 - [x] **[v1.0] Display name:** shows as **RingVox** under the app icon (follows the target name)
 - [ ] **[v1.0] Open the new workspace:** use `RingVox.xcworkspace` from now on — the `SoundboardTemplate` workspace no longer exists (remove it from Xcode's recent projects)
-- [ ] **[v1.0] GitHub repository:** rename `SoundboardTemplate` → `RingVox` (repo → Settings → General → Repository name); GitHub redirects the old URL
-- [ ] **[v1.0] Local remote URL:** after the GitHub rename, point `origin` at the new URL (`git remote set-url origin https://github.com/matthew-dennis/RingVox.git`)
+- [x] **[v1.0] GitHub repository:** renamed `SoundboardTemplate` → `RingVox` (github.com/matthew-dennis/RingVox); GitHub redirects the old URL
+- [x] **[v1.0] Local remote URL:** `origin` now points at `https://github.com/matthew-dennis/RingVox.git` (verified)
 - [ ] **[v1.0] Local folder:** optionally rename the folder on disk from `SoundboardTemplate` to `RingVox` — close Xcode and GitKraken first, then reopen the repo in GitKraken from the new path
 - [ ] **[v1.0] Claude Code memory:** Claude's saved memory for this project (git workflow, product strategy) is tied to the folder path — if the folder is renamed, ask Claude to move its project memory to the new path so it carries over
 - [ ] **[v1.0] In-app text:** replace the placeholder "App Title" in the header and splash with RingVox (or remove with the splash/new navigation)
