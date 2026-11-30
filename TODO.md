@@ -1,4 +1,4 @@
-# SoundboardTemplate — To Do
+# RingVox — To Do
 
 **The app:** make your phone say who's calling — in any voice — and set it as your ringtone in two taps. No subscription, no annoying ads.
 - **Make your own (the center of the app):** name-announcer ringtones ("It's Mom calling!" in a system voice, optionally over a tone), voice effects (chipmunk, deep, robot, echo, reverb, reverse), record or import audio, trim and fade to under 30 seconds
@@ -39,7 +39,11 @@
   - **Later:** widgets/Control Center, Siri & Shortcuts
   - Why effects and rewarded ads are in v1.0: effects are cheap to build and, with the announcer, make the "make your own" pitch strong for the market and App Review (4.3); rewarded ads are the main revenue lever (~10–20× banner earnings per view) and are opt-in, so they fit "no annoying ads"
 - [ ] ⚠️ **[v1.0] EU trader status (Digital Services Act):** a monetized app counts as a "trader", which requires publishing an address, phone number and email on EU App Store listings; without a declared status the app isn't available in the EU. Decide whether to publish as an individual (your personal details) or set up an LLC/business entity first (**deferred — must be settled before submitting to App Store Connect**)
-- [ ] **[v1.0] Name & identity:** pick the app name and look (no other brands' names, logos or characters). **Style decided:** a short, brandable name plus a descriptive App Store subtitle (e.g. "Name & Voice Ringtones")
+- [x] **[v1.0] Name:** **RingVox** (ring + vox, Latin for "voice"), with a descriptive App Store subtitle — working listing name **"RingVox: Name & Voice Ringtones"**. Checked against the App Store: no app by that name; nearest are RingVoice and RocketVox (business phone apps). Rejected after checks: Callout, Hollr, Hark, VoxTone, Voxie (conflicts); Announcy (Shopify app); Ringcast, Tonebot, VoxRing (clear, but RingVox preferred)
+- [ ] **[v1.0] Trademark search:** search the USPTO trademark database for "RINGVOX" and close spellings (RingVoice, Ring Vox) in software (class 9/42) and telecom (class 38); note Amazon's "RING" marks — if anything conflicts, fall back to VoxRing or Tonebot
+- [ ] **[v1.0] Reserve the name:** create the app record in App Store Connect (needs the developer account and the final bundle ID) to claim "RingVox"
+- [ ] **[v1.0] Domain & handles:** register a matching domain (for the support page and privacy policy) and social handles (TikTok, Instagram, YouTube) for demo videos
+- [ ] **[v1.0] Look:** app icon, accent color and visual style for RingVox (no other brands' names, logos or characters)
 - [x] **[v1.0] Screen structure:** **decided — three tabs:** **Create** (announcer, effects, record/import; the app opens here), **Sounds** (packs soundboard) and **My Sounds** (the user's creations)
 - [ ] **[v1.0] Creation flow design:** sketch the flow before building — type a name/phrase → pick a voice (and optional tone) → pick an effect → preview → save → Set as Ringtone
 - [ ] **[v1.0] First 10 seconds = the announcer:** the first screen, onboarding, screenshots and preview video show "type a name → hear it → it's your ringtone"
@@ -72,7 +76,7 @@ These can stop App Store approval or cut ad revenue.
 
 - [ ] **[v1.0] App icon:** the `AppIcon` set has no images (uploads are rejected without one) — add a 1024×1024 icon with dark and tinted variants, or an Icon Composer icon
 - [ ] **[v1.0] iPad & landscape:** the target supports iPad and landscape, but the layout is untested there. Either make it work or limit to iPhone portrait (supporting iPad also requires iPad screenshots)
-- [ ] **[v1.0] Identity:** set the real bundle ID (currently `com.compiledfromsource.SoundboardTemplate`), display name, version and build number
+- [ ] **[v1.0] Identity:** set the real bundle ID (currently `com.compiledfromsource.SoundboardTemplate`), display name **RingVox**, version and build number; replace "App Title" in the header and splash
 - [ ] **[v1.0] Minimum iOS version:** keep iOS 26 (Use as Ringtone needs it); confirm `IPHONEOS_DEPLOYMENT_TARGET` is 26.0 rather than 26.2 unless a 26.2 API is needed
 - [ ] **[v1.0] Export compliance:** add `ITSAppUsesNonExemptEncryption = NO` to Info.plist so each upload doesn't ask
 - [ ] **[v1.0] Build toolchain:** keep building with Xcode 26 / iOS 26 SDK (required for uploads since April 28, 2026)
