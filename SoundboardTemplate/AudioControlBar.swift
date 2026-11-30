@@ -4,125 +4,110 @@
 //
 //  Created by Matthew Dennis on 12/26/25.
 //
-//  This file contains the audio control bar component that displays playback controls and information.
+//  This file contains the audio control bar: a stop/play button, what's playing,
+//  and the repeat toggle. Sized for short soundboard clips rather than long tracks.
 
 import SwiftUI
 
-/// An audio control bar that provides playback control buttons.
-/// Integrates with the app's design system.
+/// An audio control bar with a primary stop/play button, a now-playing label
+/// with progress, and a repeat-mode toggle.
 struct AudioControlBar: View {
     /// Sound manager that handles loading and playing sounds.
     @ObservedObject private var soundManager = SoundManager.shared
-    
-    /// Environment value for color scheme (dark/light mode).
-    @Environment(\.colorScheme) var colorScheme
-    
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                // Stop button
-                Button(action: {
-                    soundManager.stopAll()
-                }) {
-                    Image(systemName: "stop.fill")
-                        .font(.title3)
-                        .foregroundColor(.primary)
-                        .frame(width: 40, height: 40)
-                        .background(
-                            Circle()
-                                .fill(Color.gray.opacity(0.1))
-                        )
-                }
-                .buttonStyle(PlainButtonStyle())
-                .disabled(soundManager.mostRecentSoundIndex == nil)
-                .opacity(soundManager.mostRecentSoundIndex == nil ? 0.5 : 1.0)
-                
-                // Pause/Play button
-                Button(action: {
-                    soundManager.togglePause()
-                }) {
-                    Image(systemName: soundManager.isPaused ? "play.fill" : "pause.fill")
-                        .font(.title3)
-                        .foregroundColor(.primary)
-                        .frame(width: 40, height: 40)
-                        .background(
-                            Circle()
-                                .fill(Color.gray.opacity(0.1))
-                        )
-                }
-                .buttonStyle(PlainButtonStyle())
-                .disabled(soundManager.mostRecentSoundIndex == nil)
-                .opacity(soundManager.mostRecentSoundIndex == nil ? 0.5 : 1.0)
-                
-                // Volume slider
-                HStack(spacing: 8) {
-                    Image(systemName: "speaker.fill")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .frame(width: 16)
-                    
-                    Slider(value: Binding(
-                        get: { Double(soundManager.volume) },
-                        set: { soundManager.volume = Float($0) }
-                    ), in: 0...1)
-                    .tint(.blue)
-                    
-                    Image(systemName: "speaker.wave.3.fill")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .frame(width: 16)
-                }
-                
-                // Loop toggle button
-                Button(action: {
-                    soundManager.toggleLooping()
-                }) {
-                    Image(systemName: soundManager.isLooping ? "repeat.circle.fill" : "repeat.circle")
-                        .font(.title2)
-                        .foregroundColor(soundManager.isLooping ? .blue : .secondary)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            Circle()
-                                .fill(soundManager.isLooping ? Color.blue.opacity(0.1) : Color.gray.opacity(0.1))
-                        )
-                }
-                .buttonStyle(PlainButtonStyle())
-                .disabled(soundManager.mostRecentSoundIndex == nil)
-                .opacity(soundManager.mostRecentSoundIndex == nil ? 0.5 : 1.0)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(height: 50)
-            
-            // Progress bar
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    // Background track
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(height: 2)
-                    
-                    // Progress fill
-                    Rectangle()
-                        .fill(Color.blue)
-                        .frame(width: geometry.size.width * CGFloat(soundManager.progress), height: 2)
-                }
-            }
-            .frame(height: 2)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
+
+    /// Primary button icon: stop while playing, play to resume or replay otherwise.
+    private var primaryIcon: String {
+        soundManager.isPlaying ? "stop.fill" : "play.fill"
+    }
+
+    private var primaryLabel: String {
+        if soundManager.isPlaying { return "Stop" }
+        return soundManager.isPaused ? "Resume" : "Replay"
+    }
+
+    /// Status line under the sound name.
+    private var statusText: String {
+        if soundManager.isPlaying {
+            return soundManager.isLooping ? "Repeating" : "Playing"
         }
-        .background(
+        if soundManager.isPaused { return "Paused" }
+        return "Tap ▶ to replay"
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Primary button: stop while playing; resume when paused; replay when finished
+            Button(action: {
+                soundManager.primaryAction()
+            }) {
+                Image(systemName: primaryIcon)
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.gray.opacity(0.15)))
+            }
+            .buttonStyle(PlainButtonStyle())
+            .foregroundStyle(soundManager.mostRecentSoundIndex == nil ? Color.secondary.opacity(0.4) : Color.primary)
+            .disabled(soundManager.mostRecentSoundIndex == nil)
+            .accessibilityLabel(primaryLabel)
+
+            // Now playing: sound name, status and progress
+            VStack(alignment: .leading, spacing: 4) {
+                if let index = soundManager.mostRecentSoundIndex {
+                    Text(soundManager.soundName(at: index))
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Text(statusText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                } else {
+                    Text("Tap a sound to play it")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+
+                // Progress track (empty when nothing is playing or paused)
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.gray.opacity(0.25))
+                        Capsule()
+                            .fill(Color.blue)
+                            .frame(width: geometry.size.width * CGFloat(soundManager.progress))
+                    }
+                }
+                .frame(height: 3)
+                .opacity(soundManager.isPlaying || soundManager.isPaused ? 1 : 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            // Repeat mode toggle: always available, never starts playback by itself
+            Button(action: {
+                soundManager.toggleLooping()
+            }) {
+                Image(systemName: "repeat")
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(soundManager.isLooping ? .white : .secondary)
+                    .frame(width: 44, height: 44)
+                    .background(
+                        Circle()
+                            .fill(soundManager.isLooping ? Color.blue : Color.gray.opacity(0.15))
+                    )
+            }
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel("Repeat")
+            .accessibilityAddTraits(soundManager.isLooping ? .isSelected : [])
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color(.systemBackground))
+        .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color(.systemBackground))
-                .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: -1)
-        )
-        .overlay(
-            Rectangle()
-                .fill(colorScheme == .dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1))
-                .frame(height: 1),
-            alignment: .top
-        )
+                .fill(Color(.separator))
+                .frame(height: 0.5)
+        }
     }
 }
 

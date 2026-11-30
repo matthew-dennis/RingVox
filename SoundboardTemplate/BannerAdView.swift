@@ -14,7 +14,10 @@ struct BannerAdView: UIViewRepresentable {
     /// The AdMob ad unit ID used to identify which ad to display.
     /// This should be replaced with your actual ad unit ID in production.
     let adUnitID: String
-    
+
+    /// The banner size. Use an anchored adaptive size so the ad fills the available width.
+    let adSize: AdSize
+
     /// Optional callback when ad finishes loading
     var onAdLoaded: (() -> Void)?
     
@@ -22,8 +25,8 @@ struct BannerAdView: UIViewRepresentable {
     /// - Parameter context: The context provided by SwiftUI for the view representation.
     /// - Returns: A configured GADBannerView ready to display ads.
     func makeUIView(context: Context) -> BannerView {
-        // Create a banner view with standard banner size
-        let banner = BannerView(adSize: AdSizeBanner)
+        // Create a banner view at the requested (adaptive) size
+        let banner = BannerView(adSize: adSize)
         
         // Set the ad unit ID that identifies which ad to load
         banner.adUnitID = adUnitID
@@ -53,6 +56,11 @@ struct BannerAdView: UIViewRepresentable {
     ///   - uiView: The banner view to update.
     ///   - context: The context provided by SwiftUI.
     func updateUIView(_ uiView: BannerView, context: Context) {
+        // Width changed (e.g. rotation): resize the banner; the SDK reloads it at the new size
+        if !isAdSizeEqualToSize(size1: uiView.adSize, size2: adSize) {
+            uiView.adSize = adSize
+        }
+
         // If rootViewController is still nil, try to set it again
         // This handles cases where the window wasn't ready during makeUIView
         if uiView.rootViewController == nil {
@@ -65,6 +73,13 @@ struct BannerAdView: UIViewRepresentable {
         }
     }
     
+    /// Tells SwiftUI the banner's size is exactly the requested ad size.
+    /// Without this, SwiftUI uses the banner's intrinsic size, which can be wider
+    /// than the screen and makes the ad overflow and get clipped.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: BannerView, context: Context) -> CGSize? {
+        adSize.size
+    }
+
     /// Creates the coordinator for managing ad delegate callbacks
     func makeCoordinator() -> Coordinator {
         Coordinator(onAdLoaded: onAdLoaded)

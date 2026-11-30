@@ -34,35 +34,15 @@ struct SoundboardTemplateApp: App {
     /// Defines the app's scene structure.
     var body: some Scene {
         WindowGroup {
-            ZStack(alignment: .bottom) {
-                // Placeholder background to prevent blank space during transition
-                // Positioned 52px from bottom to be above audio controls with small gap
-                Rectangle()
-                    .fill(Color(.systemBackground))
-                    .frame(height: 50)
-                    .padding(.bottom, 52)
+            ZStack {
+                // Main content is always mounted so the banner ad inside it
+                // starts loading immediately, hidden behind the splash screen
+                ContentView()
                     .zIndex(0)
-                    .opacity(showSplash ? 0 : (adManager.isAdLoaded ? 0 : 1))
-                
-                // Ad view - keep at full size (50px) so it can properly render
-                // Positioned 52px from bottom to be above audio controls with small gap
-                // Even during splash screen, it's at full size but hidden behind the splash
-                BannerAdView(adUnitID: adManager.adUnitID)
-                    .frame(height: 50)
-                    .padding(.bottom, 52)
-                    .opacity(showSplash ? 0 : 1.0)
-                    .allowsHitTesting(!showSplash)
-                    .zIndex(2)
-                
+
                 if showSplash {
-                    // Show splash screen during initialization and ad loading
+                    // Splash covers the content (and its ad) until the ad loads or times out
                     SplashScreenView(isActive: $showSplash)
-                        .transition(.opacity)
-                        .zIndex(3)
-                        .background(Color(.systemBackground)) // Cover the ad area completely
-                } else {
-                    // Show main content after splash screen
-                    ContentView()
                         .transition(.opacity)
                         .zIndex(1)
                 }

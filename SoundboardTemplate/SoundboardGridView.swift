@@ -58,11 +58,16 @@ struct SoundboardGridView: View {
             LazyVGrid(columns: columns, spacing: 0) {
                 // Create a button for each sound (1 through numberOfButtons)
                 ForEach(1...numberOfButtons, id: \.self) { index in
+                    let isCurrentlyPlaying = soundManager.isPlaying && soundManager.mostRecentSoundIndex == index
                     SoundButton(
                         index: index,
-                        onPlay: {
-                            // Play the sound when button is tapped
-                            soundManager.playSound(at: index)
+                        name: soundManager.soundName(at: index),
+                        isPlaying: isCurrentlyPlaying,
+                        progress: isCurrentlyPlaying ? soundManager.progress : 0,
+                        isLooping: soundManager.isLooping,
+                        onTap: {
+                            // Play the sound, or stop it if it's the one playing
+                            soundManager.tapSound(at: index)
                         },
                         onSave: {
                             // Save the sound file to device

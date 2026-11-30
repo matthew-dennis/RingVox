@@ -1,0 +1,20 @@
+# Xcode user-specific state (open tabs, breakpoints, scheme order, window layout)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build output
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager local build/cache folders
+# (Package.resolved is intentionally tracked to pin dependency versions)
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
