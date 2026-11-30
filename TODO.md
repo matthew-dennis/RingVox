@@ -81,7 +81,9 @@ These can stop App Store approval or cut ad revenue.
 
 - [ ] **[v1.0] App icon:** the `AppIcon` set has no images (uploads are rejected without one) — add a 1024×1024 icon with dark and tinted variants, or an Icon Composer icon
 - [ ] **[v1.0] iPad & landscape:** the target supports iPad and landscape, but the layout is untested there. Either make it work or limit to iPhone portrait (supporting iPad also requires iPad screenshots)
-- [ ] **[v1.0] Identity:** set the real bundle ID (currently `com.compiledfromsource.SoundboardTemplate`), display name **RingVox**, version and build number; replace "App Title" in the header and splash
+- [x] **[v1.0] Project rename & bundle ID:** Xcode project, workspace, target, scheme, source folder and app entry point renamed to **RingVox**; bundle ID **`com.compiledfromsource.RingVox`** (permanent once uploaded); builds and runs
+- [ ] **[v1.0] GitHub repository:** rename `SoundboardTemplate` → `RingVox` on GitHub (Settings → General); then update the local remote URL (GitHub redirects the old one meanwhile)
+- [ ] **[v1.0] Identity:** set version and build number for release; replace the placeholder "App Title" text in the header and splash (display name already shows as RingVox)
 - [ ] **[v1.0] Minimum iOS version:** keep iOS 26 (Use as Ringtone needs it); confirm `IPHONEOS_DEPLOYMENT_TARGET` is 26.0 rather than 26.2 unless a 26.2 API is needed
 - [ ] **[v1.0] Export compliance:** add `ITSAppUsesNonExemptEncryption = NO` to Info.plist so each upload doesn't ask
 - [ ] **[v1.0] Build toolchain:** keep building with Xcode 26 / iOS 26 SDK (required for uploads since April 28, 2026)
@@ -226,4 +228,3 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[later]** Consider Swift 6 language mode (currently `SWIFT_VERSION = 5.0`)
 - [ ] **[v1.0]** Add a README explaining how to add tones, record sources, configure the app and set ad/product IDs
 - [ ] **[v1.0]** Unit tests for playback state, rewarded-unlock/entitlement logic and the 30-second trim rule
-- [ ] **[later]** Rename the Xcode project/target from SoundboardTemplate to RingVox
