@@ -86,7 +86,7 @@ These can stop App Store approval or cut ad revenue.
 - [x] **[v1.0] Xcode project:** project, workspace, target, scheme, source folder (`RingVox/`) and app entry point (`RingVoxApp`) renamed; old-name references removed from code and project files; builds and runs
 - [x] **[v1.0] Bundle ID:** **`com.compiledfromsource.RingVox`** (permanent once the app is uploaded to App Store Connect)
 - [x] **[v1.0] Display name:** shows as **RingVox** under the app icon (follows the target name)
-- [ ] **[v1.0] Open the new workspace:** use `RingVox.xcworkspace` from now on — the `SoundboardTemplate` workspace no longer exists (remove it from Xcode's recent projects)
+- [x] **[v1.0] Open the new workspace:** use `RingVox.xcworkspace` from now on; the old `SoundboardTemplate` workspace is removed from Xcode's recent projects
 - [x] **[v1.0] GitHub repository:** renamed `SoundboardTemplate` → `RingVox` (github.com/matthew-dennis/RingVox); GitHub redirects the old URL
 - [x] **[v1.0] Local remote URL:** `origin` now points at `https://github.com/matthew-dennis/RingVox.git` (verified)
 - [x] **[v1.0] Local folder:** renamed on disk to `~/Developer/github.com/matthew-dennis/RingVox` (reopen the repo in GitKraken from the new path if it still shows the old one)
