@@ -12,11 +12,6 @@ import GoogleMobileAds
 /// The main app struct that serves as the entry point for the application.
 @main
 struct RingVoxApp: App {
-    /// Controls whether the splash screen is currently displayed.
-    @State private var showSplash = true
-    /// Reference to AdManager to observe ad loading state
-    @ObservedObject private var adManager = AdManager.shared
-    
     /// Initializes the app and sets up required services.
     init() {
         // Initialize Google Mobile Ads SDK
@@ -32,42 +27,11 @@ struct RingVoxApp: App {
     }
     
     /// Defines the app's scene structure.
+    /// The main screen shows immediately; the banner ad loads into its reserved
+    /// space at the bottom without holding up launch.
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                // Main content is always mounted so the banner ad inside it
-                // starts loading immediately, hidden behind the splash screen
-                ContentView()
-                    .zIndex(0)
-
-                if showSplash {
-                    // Splash covers the content (and its ad) until the ad loads or times out
-                    SplashScreenView(isActive: $showSplash)
-                        .transition(.opacity)
-                        .zIndex(1)
-                }
-            }
-            .onAppear {
-                // Start loading ads immediately (they're hidden behind splash screen)
-                // The ad will be loaded in the hidden overlay above
-                
-                // Fallback: Dismiss splash screen after maximum wait time (5 seconds)
-                // This ensures the app doesn't get stuck if ad fails to load
-                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                    if showSplash {
-                        print("⚠️ Splash screen timeout, dismissing anyway")
-                        AdManager.shared.isAdLoaded = true
-                    }
-                }
-            }
-            .onChange(of: adManager.isAdLoaded) { oldValue, newValue in
-                // Dismiss splash screen when ad finishes loading
-                if newValue && showSplash {
-                    withAnimation(.easeInOut(duration: 0.5)) {
-                        showSplash = false
-                    }
-                }
-            }
+            ContentView()
         }
     }
 }

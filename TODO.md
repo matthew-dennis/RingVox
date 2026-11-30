@@ -123,7 +123,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0] Tones tab:** a simple grouped list — tap to preview, "Set as ringtone", "Use under a voice" (opens Create with the tone selected); no soundboard features
 - [ ] **[v1.0]** Tone picker in Create's Style step reads from the same library
 - [ ] **[v1.0]** Locked state for rewarded-unlock tones (preview, then "Watch an ad to unlock")
-- [ ] **[v1.0]** Move app-level settings into one config file: app title (currently duplicated in header and splash), links, ad unit IDs, product IDs
+- [ ] **[v1.0]** Move app-level settings into one config file: app title, links, ad unit IDs, product IDs
 - [ ] **[v1.0]** Credits screen listing tone sources (good practice even for CC0; required if any attribution is ever needed)
 
 ## 4. Ringtones
@@ -180,7 +180,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0] Lists:** Tones and My Sounds as clean grouped lists with play and "Set as ringtone" actions (replaces the soundboard grid)
 - [ ] **[v1.0] Accent color:** define a brand color in `AccentColor` and use it instead of system blue
 - [ ] **[v1.0] Dark mode & contrast:** check every screen in dark mode; text at ≥4.5:1 contrast
-- [ ] **[v1.0] Remove the splash screen:** show the first screen immediately with a matching launch screen; the ad loads into its reserved space
+- [x] **[v1.0] Remove the splash screen:** removed (`SplashScreenView` deleted); the main screen shows as soon as the app starts, and the banner loads into its reserved space
 - [ ] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls
 
 ## 10. Onboarding & polish
@@ -200,6 +200,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0]** Unplugging headphones pauses playback
 - [ ] **[v1.0]** Music from another app keeps playing until you preview a sound
 - [ ] **[v1.0]** Tap haptics feel right
+- [ ] **[v1.0] Launch time:** in the simulator (debug build) the blank launch screen showed for ~2–6s before the first frame; measure on a real iPhone with a release build, and profile startup (e.g. Mobile Ads SDK start, sound loading) if it takes more than about a second
 - [ ] **[v1.0]** Share and Save to Files work end to end
 - [ ] **[v1.0]** Remove ads and Restore Purchases work in the sandbox
 - [ ] **[v1.0]** Rewarded ad unlocks content only after the ad completes; dismissing early gives no reward
@@ -236,8 +237,8 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0]** `SoundFileManager`: remove the unused `from viewController:` parameter and `SoundFileError.photoLibraryAccessDenied`
 - [ ] **[v1.0]** Find the root view controller in one helper instead of three copies (`connectedScenes.first…windows.first`)
 - [ ] **[v1.0]** `SoundboardGridView`: drop the redundant `shareableURL = nil` / `pendingRingtoneIndex = nil` resets and the 0.3s `asyncAfter` hacks (or remove with the grid)
-- [ ] **[v1.0]** `BannerAdView`: remove the unused `onAdLoaded` callback
-- [ ] **[v1.0]** `AdManager.isAdLoaded` doubles as "splash can dismiss" — goes away with the splash removal
+- [x] **[v1.0]** `BannerAdView`: removed the unused `onAdLoaded` callback
+- [x] **[v1.0]** `AdManager.isAdLoaded` removed with the splash; `AdManager` now only holds ad configuration
 - [ ] **[v1.0]** Remove dead `#available(iOS 14.5, *)` branches in `PrivacyManager`
 - [ ] **[v1.0]** Replace `NavigationView` with `NavigationStack` (Settings, ringtone instructions)
 - [ ] **[v1.0]** Wrap debug `print` calls so they don't ship in release builds

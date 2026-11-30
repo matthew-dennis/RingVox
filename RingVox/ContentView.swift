@@ -12,8 +12,8 @@ import GoogleMobileAds
 /// The main content view that serves as the root of the app's user interface.
 /// It arranges the header, sound grid, and banner ad in a vertical stack.
 struct ContentView: View {
-    /// Reference to AdManager to get the ad unit ID
-    @ObservedObject private var adManager = AdManager.shared
+    /// Ad configuration (banner ad unit ID)
+    private let adManager = AdManager.shared
 
     /// Available width for the banner ad, measured from the layout.
     @State private var adWidth: CGFloat = 0

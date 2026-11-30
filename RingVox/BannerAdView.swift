@@ -18,9 +18,6 @@ struct BannerAdView: UIViewRepresentable {
     /// The banner size. Use an anchored adaptive size so the ad fills the available width.
     let adSize: AdSize
 
-    /// Optional callback when ad finishes loading
-    var onAdLoaded: (() -> Void)?
-    
     /// Creates and configures the UIKit banner view for display in SwiftUI.
     /// - Parameter context: The context provided by SwiftUI for the view representation.
     /// - Returns: A configured GADBannerView ready to display ads.
@@ -82,7 +79,7 @@ struct BannerAdView: UIViewRepresentable {
 
     /// Creates the coordinator for managing ad delegate callbacks
     func makeCoordinator() -> Coordinator {
-        Coordinator(onAdLoaded: onAdLoaded)
+        Coordinator()
     }
     
     /// Attempts to get the root view controller from the current window scene.
@@ -107,30 +104,14 @@ struct BannerAdView: UIViewRepresentable {
     }
     
     /// Coordinator class to handle BannerViewDelegate callbacks
-    class Coordinator: NSObject,    BannerViewDelegate {
-        var onAdLoaded: (() -> Void)?
-        
-        init(onAdLoaded: (() -> Void)?) {
-            self.onAdLoaded = onAdLoaded
-        }
-        
+    class Coordinator: NSObject, BannerViewDelegate {
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
             print("✅ BannerAdView: Ad loaded successfully")
-            onAdLoaded?()
-            // Notify AdManager that ad is loaded
-            AdManager.shared.isAdLoaded = true
         }
-        
+
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+            // The banner's space stays reserved; the SDK retries on its refresh cycle
             print("❌ BannerAdView: Failed to load ad - \(error.localizedDescription)")
-            // Even if ad fails, we should still dismiss splash screen after a timeout
-            // Set a timeout to dismiss splash screen if ad doesn't load
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                if !AdManager.shared.isAdLoaded {
-                    print("⚠️ BannerAdView: Ad loading timeout, dismissing splash screen anyway")
-                    AdManager.shared.isAdLoaded = true
-                }
-            }
         }
     }
 }

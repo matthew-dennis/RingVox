@@ -2,23 +2,18 @@
 //  AdManager.swift
 //  RingVox
 //
-//  Manages ad loading state to coordinate with splash screen dismissal.
+//  Holds the app's ad configuration.
 
-import SwiftUI
-import Combine
-import GoogleMobileAds
+import Foundation
 
-/// Observable object that tracks ad loading state
-class AdManager: ObservableObject {
-    /// Indicates whether the ad has finished loading
-    @Published var isAdLoaded = false
-    
+/// Central place for ad configuration.
+final class AdManager {
     /// The ad unit ID for the banner ad.
     /// This is Google's test ID for *adaptive* banners; replace it with your own
     /// banner ad unit ID before release (regular banner ad units serve adaptive sizes).
     let adUnitID = "ca-app-pub-3940256099942544/2435281174"
-    
+
     static let shared = AdManager()
-    
+
     private init() {}
 }
