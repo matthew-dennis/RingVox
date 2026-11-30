@@ -1,6 +1,6 @@
 # RingVox — To Do
 
-**The app:** make your phone say who's calling — in any voice — and set it as your ringtone in two taps. No subscription, no annoying ads.
+**The app:** ringtones that sound like you. Make your phone announce callers *your* way — in your voice, a robot's or a chipmunk's, over any tone. Two taps to set. No subscription, no annoying ads.
 - **Make your own (the center of the app):** name-announcer ringtones ("It's Mom calling!" in a system voice, optionally over a tone), voice effects (chipmunk, deep, robot, echo, reverb, reverse), record or import audio, trim and fade to under 30 seconds
 - **Sound packs:** themed public-domain sounds that play like a soundboard; any sound can be a ringtone
 - **Ringtones:** iOS 26's native **Use as Ringtone** (share sheet, files under 30 seconds), with a Save to Files fallback
@@ -47,7 +47,10 @@
 - [x] **[v1.0] Screen structure:** **decided — three tabs:** **Create** (announcer, effects, record/import; the app opens here), **Sounds** (packs soundboard) and **My Sounds** (the user's creations)
 - [ ] **[v1.0] Creation flow design:** sketch the flow before building — type a name/phrase → pick a voice (and optional tone) → pick an effect → preview → save → Set as Ringtone
 - [ ] **[v1.0] First 10 seconds = the announcer:** the first screen, onboarding, screenshots and preview video show "type a name → hear it → it's your ringtone"
-- [ ] **[v1.0] Pitch (Guideline 4.3):** write the 2–3 sentence "why this app" — name-announcer ringtones + voice effects + iOS 26 two-tap ringtones + no subscription, no annoying ads — for the description and App Review notes
+- [x] **[v1.0] Pitch:** **"Ringtones that sound like you. Make your phone announce callers *your* way — in your voice, a robot's or a chipmunk's, over any tone. Two taps to set. No subscription, no annoying ads."** Why this wording: iOS's built-in **Announce Calls** already has Siri say the caller's name for free, so the pitch is about *how* it's said (your words, your voice or a fun voice, a tone underneath), not *that* it's said
+- [ ] **[v1.0] App Review "why this app" (Guideline 4.3):** expand the pitch into 2–3 sentences for the description and App Review notes — custom announcer phrases, your own recorded voice with effects, tones underneath, sound packs, iOS 26 two-tap ringtones, no subscription
+- [ ] **[v1.0] Competitors to watch:** **Ringtone AI Studio** (Jan 2026, AI text-to-speech ringtones with Robot/Funny/Deep voice styles, one-time $4.99 Pro — the closest direct competitor); iOS's **Announce Calls** (Siri, free); older talking-ringtone apps (AutoRingtone, Ringtone Wiz, Text to Speech Ringtone Maker) are dated or gone. Recheck before launch
+- [ ] **[v1.0] Personal Voice feasibility:** check whether announcer ringtones can use the user's own **Personal Voice** (iOS lets apps request permission to speak with it) and be rendered to a file — "announce callers in your own voice" would be a standout feature; decide v1.0 or v1.1 after the check
 - [ ] **[v1.0] First packs:** choose 2–3 launch packs (e.g. Chimes, Retro, Funny Alerts, Nature, Space)
 - [ ] **[v1.0] Unlock plan:** which effects, voices and sounds are free vs. rewarded-unlock (**decided: one ad unlocks an item permanently** — so offer plenty of unlockable items)
 - [ ] **[v1.0] Pricing:** price for "Remove ads"
@@ -113,6 +116,7 @@ These can stop App Store approval or cut ad revenue.
 ## 5. Make your own
 
 - [ ] **[v1.0] Name-announcer ringtones:** type a phrase ("Mom is calling"), choose a system voice, optionally place it over a tone, and render it to an M4A on device (`AVSpeechSynthesizer.write`); saved to My Sounds
+- [ ] **[v1.0] Voice quality:** offer Apple's **enhanced/premium** system voices (prompt to download them if missing) — AI-voice competitors can sound better, so quality must hold up in the preview video
 - [ ] **[v1.0] Voice effects:** apply effects to announcers, recordings and imports — chipmunk/deep (pitch), robot, echo, reverb, reverse — with live preview, rendered offline with `AVAudioEngine`; save as a new sound
 - [ ] **[v1.0] Record:** record voice with the microphone (permission prompt with a clear reason), save to My Sounds
 - [ ] **[v1.0] Import:** pick DRM-free audio from Files (document picker), copy into the app
@@ -201,7 +205,7 @@ These can stop App Store approval or cut ad revenue.
 
 ### Getting found (launch & growth)
 
-- [ ] **[v1.0] Lead with the differentiators:** iOS 26 Voice Memos can already record, trim and "Use as Ringtone", so screenshots, preview video and the first screen show the **announcer and voice effects** first (add layering and premium packs to the listing only when v1.1 ships)
+- [ ] **[v1.0] Lead with the differentiators:** iOS already covers the basics — Voice Memos can record, trim and "Use as Ringtone", and Siri's Announce Calls says caller names — so screenshots, preview video and the first screen show what iOS can't: **custom announcer phrases, fun voices, your own voice with effects, tones underneath** (add layering and premium packs to the listing only when v1.1 ships)
 - [ ] **[v1.0] Listing matches the version (Guideline 2.3):** screenshots and description show only features in the submitted build
 - [ ] **[v1.0] Keywords:** target less contested phrases ("name ringtone", "voice ringtone", "funny ringtone", "caller announcer") rather than only "ringtone maker"; stay about ringtones, not "voice changer"
 - [ ] **[v1.0] App preview video** (15–30s) opening with "type a name → hear it → it's your ringtone", then effects
