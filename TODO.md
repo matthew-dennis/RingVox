@@ -91,7 +91,7 @@ These can stop App Store approval or cut ad revenue.
 - [x] **[v1.0] Local remote URL:** `origin` now points at `https://github.com/matthew-dennis/RingVox.git` (verified)
 - [x] **[v1.0] Local folder:** renamed on disk to `~/Developer/github.com/matthew-dennis/RingVox` (reopen the repo in GitKraken from the new path if it still shows the old one)
 - [x] **[v1.0] Claude Code memory:** moved to the new folder path (git workflow, product strategy), with the new locations noted
-- [x] **[v1.0] In-app text:** header and splash say **RingVox**; the splash tagline is "Ringtones that sound like you"
+- [x] **[v1.0] In-app text:** the header says **RingVox** (the splash, which also showed it, has since been removed)
 - [x] **[v1.0] Type and file names:** `SoundboardGridView` → `SoundGridView`; "soundboard" removed from code comments. `SoundButton` and `AudioControlBar` keep their generic names; grid-only types are removed when Tones and My Sounds replace them (section 12)
 - [ ] **[v1.0] AdMob:** register the app in AdMob as **RingVox** with the new bundle ID to get the real app ID and ad unit IDs (feeds the Ad IDs item below)
 - [ ] **[v1.0] App Store Connect:** create the app record as **RingVox** with `com.compiledfromsource.RingVox` (same as "Reserve the name" in section 1)
@@ -236,7 +236,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0]** `SoundFileManager`: save and share both copy to the same temp filename — use unique temp names
 - [ ] **[v1.0]** `SoundFileManager`: remove the unused `from viewController:` parameter and `SoundFileError.photoLibraryAccessDenied`
 - [ ] **[v1.0]** Find the root view controller in one helper instead of three copies (`connectedScenes.first…windows.first`)
-- [ ] **[v1.0]** `SoundboardGridView`: drop the redundant `shareableURL = nil` / `pendingRingtoneIndex = nil` resets and the 0.3s `asyncAfter` hacks (or remove with the grid)
+- [ ] **[v1.0]** `SoundGridView`: drop the redundant `shareableURL = nil` / `pendingRingtoneIndex = nil` resets and the 0.3s `asyncAfter` hacks (or remove with the grid)
 - [x] **[v1.0]** `BannerAdView`: removed the unused `onAdLoaded` callback
 - [x] **[v1.0]** `AdManager.isAdLoaded` removed with the splash; `AdManager` now only holds ad configuration
 - [ ] **[v1.0]** Remove dead `#available(iOS 14.5, *)` branches in `PrivacyManager`
