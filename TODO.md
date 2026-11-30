@@ -46,7 +46,11 @@
 - [ ] **[v1.0] Domain & handles:** register a matching domain (for the support page and privacy policy) and social handles (TikTok, Instagram, YouTube) for demo videos
 - [ ] **[v1.0] Look:** app icon, accent color and visual style for RingVox (no other brands' names, logos or characters)
 - [x] **[v1.0] Screen structure:** **three tabs:** **Create** (announcer, effects, record/import; the app opens here), **Tones** (the tones library: preview, use under a voice, set as ringtone) and **My Sounds** (the user's creations)
-- [ ] **[v1.0] Creation flow design:** mockup drafted — **Write** (phrase, quick phrases, voice, preview; Record/Import below) → **Style** (effect, tone underneath, voice/tone balance, auto-preview, ad-unlock at the locked item) → **Set** (Set as ringtone, Save to Files, Send to a friend, Edit, Make another). Open: free vs. ad-unlocked counts; whether the balance slider ships in v1.0
+- [x] **[v1.0] Creation flow design:** **finalized** — three screens, defaults preselected so typing a name and tapping Preview works immediately; one primary button per screen
+  - **Write:** a **name field** ("Mom") plus **template chips** — e.g. "{name} is calling", "{name}, pick up!", "Boss alert: {name}" — with free text still available; voice picker (free voices first, locked ones marked); Preview. Below: "or use your own voice" → **Record** / **Import**
+  - **Own audio:** Record or Import → **Trim** (to the best part, under 30 seconds) → the same **Style** screen
+  - **Style:** effect (None, Robot, Chipmunk, Deep free; Echo, Reverse ad-unlock) and **tone underneath**; **fixed mix** — the tone is automatically ducked under the voice (no balance slider in v1.0; revisit with v1.1 layering); previews automatically on every change; "Watch an ad to unlock" appears at the locked item
+  - **Set:** saved to My Sounds → **Set as ringtone** (primary; share sheet with a "tap Use as Ringtone" hint), Save to Files, Send to a friend, Edit, Make another
 - [ ] **[v1.0] First 10 seconds = the announcer:** the first screen, onboarding, screenshots and preview video show "type a name → hear it → it's your ringtone"
 - [x] **[v1.0] Pitch:** **"Ringtones that sound like you. Make your phone announce callers *your* way — in your voice, a robot's or a chipmunk's, over any tone. Two taps to set. No subscription, no annoying ads."** Why this wording: iOS's built-in **Announce Calls** already has Siri say the caller's name for free, so the pitch is about *how* it's said (your words, your voice or a fun voice, a tone underneath), not *that* it's said
 - [ ] **[v1.0] App Review "why this app" (Guideline 4.3):** expand the pitch into 2–3 sentences for the description and App Review notes — custom announcer phrases, your own recorded voice with effects, tones underneath, iOS 26 two-tap ringtones, free with no subscription
@@ -54,7 +58,7 @@
 - [x] **[v1.0] Personal Voice feasibility:** **not feasible for ringtones.** Apps can request permission to *speak* with a user's Personal Voice (iOS 17+), but saving it to a file isn't supported: the system logs "Cannot use AVSpeechSynthesizerBufferCallback with Personal Voices, defaulting to output channel", including for `write(_:toBufferCallback:)` (Apple Developer Forums report, 2023, no workaround). This looks like a deliberate safeguard against voice cloning, so don't work around it (e.g. re-recording the speaker). **The "your own voice" promise is covered by recording yourself saying the phrase** (section 5), with effects
 - [ ] **[later] Personal Voice recheck:** the evidence is a 2023 report; on a real iPhone with Personal Voice set up, try rendering one phrase to a file on the current iOS — if Apple has opened it up, revisit (can't be tested in Simulator)
 - [ ] **[v1.0] Tone list:** pick the ~15–25 launch tones in a few groups (e.g. ringtones: chimes, marimba-style, retro; text and alert tones: pings, bells; fun: boings, fanfares, sci-fi beeps)
-- [ ] **[v1.0] Unlock plan:** which voices, effects and tones are free vs. rewarded-unlock (**decided: one ad unlocks an item permanently**). Suggested: 3–4 free voices, 4 free effects, a third of tones free; the rest unlock with an ad
+- [x] **[v1.0] Unlock plan:** **balanced** — free: 4 voices, 4 effects (None, Robot, Chipmunk, Deep) and about a third of the tones; one ad permanently unlocks each of the rest (extra voices, Echo, Reverse, the other tones)
 - [ ] **[v1.0] Pricing:** price for "Remove ads"
 - [ ] **[v1.0] Privacy stance for ads:** personalized ads (more income, "Data Used to Track You" on the listing) or non-personalized by default (less income, cleaner label — competitor Personalized Ringtones shows "Data Not Collected")
 
@@ -135,11 +139,11 @@ These can stop App Store approval or cut ad revenue.
 
 ## 5. Create
 
-- [ ] **[v1.0] Name-announcer ringtones:** type a phrase ("Mom is calling") or pick a quick phrase, choose a system voice, optionally place it over a tone, and render it to an M4A on device (`AVSpeechSynthesizer.write`); saved to My Sounds
+- [ ] **[v1.0] Name-announcer ringtones:** type a name and pick a template chip ("{name} is calling", "{name}, pick up!", "Boss alert: {name}"…) or write free text, choose a system voice, optionally place it over a tone (fixed mix: the tone is ducked under the voice automatically), and render it to an M4A on device (`AVSpeechSynthesizer.write`); saved to My Sounds
 - [ ] **[v1.0] Voice quality:** offer Apple's **enhanced/premium** system voices (prompt to download them if missing) — AI-voice competitors can sound better, so test against their samples early; quality must hold up in the preview video
 - [ ] **[v1.0] Voice effects:** apply effects to announcers, recordings and imports — chipmunk/deep (pitch), robot, echo, reverse — with live preview, rendered offline with `AVAudioEngine`; save as a new sound
-- [ ] **[v1.0] Record:** record voice with the microphone (permission prompt with a clear reason), then trim and style like an announcer
-- [ ] **[v1.0] Import:** pick DRM-free audio from Files (document picker), copy into the app
+- [ ] **[v1.0] Record:** record voice with the microphone (permission prompt with a clear reason), then Trim → the same Style screen (effects, tone underneath)
+- [ ] **[v1.0] Import:** pick DRM-free audio from Files (document picker), copy into the app, then Trim → Style
 - [ ] **[v1.0] Trim & fade editor:** waveform with start/end handles, enforce the 30-second limit, fade in/out, preview, rename
 - [ ] **[v1.0] My Sounds tab:** the user's creations — play, rename, delete, edit, share, Set as ringtone; stored in the app's Documents folder
 - [ ] **[v1.0] Playback:** reuse the existing playback engine (one sound at a time, interruption and headphone handling) for previews, Tones and My Sounds; the soundboard-only parts (repeat mode, now-playing control bar) are optional — keep only what previews need
