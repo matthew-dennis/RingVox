@@ -33,7 +33,7 @@
 
 ### Decide first
 
-- [ ] ⚠️ **[v1.0] Confirm the v1.0 scope:**
+- [x] **[v1.0] Confirm the v1.0 scope:** confirmed
   - **v1.0:** name-announcer ringtones (incl. announcer over a tone), voice effects, record/import/trim, Use as Ringtone + fallback, tones library (18 tones), banner + rewarded ads + Remove ads, onboarding, visual refresh basics
   - **v1.1:** general layering (recordings over tones), favorites/search in My Sounds, on-device phrase suggestions, retention features
   - **Later:** widgets/Control Center, Siri & Shortcuts, more tones
