@@ -2,11 +2,11 @@
 //  SoundButton.swift
 //  RingVox
 //
-//  This file contains the individual sound button component used in the soundboard grid.
+//  This file contains the individual sound button component used in the sound grid.
 
 import SwiftUI
 
-/// A button component that represents a single sound in the soundboard.
+/// A button component that represents a single sound in the sound grid.
 /// Shows the sound's name, highlights itself with a progress fill while it plays,
 /// and provides actions for saving, sharing, and setting as ringtone.
 struct SoundButton: View {

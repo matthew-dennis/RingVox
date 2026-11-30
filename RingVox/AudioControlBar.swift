@@ -5,7 +5,7 @@
 //  Created by Matthew Dennis on 12/26/25.
 //
 //  This file contains the audio control bar: a stop/play button, what's playing,
-//  and the repeat toggle. Sized for short soundboard clips rather than long tracks.
+//  and the repeat toggle. Sized for short ringtone clips rather than long tracks.
 
 import SwiftUI
 

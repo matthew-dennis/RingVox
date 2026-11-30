@@ -1,5 +1,5 @@
 //
-//  SoundboardGridView.swift
+//  SoundGridView.swift
 //  RingVox
 //
 //  Created by Matthew Dennis on 12/26/25.
@@ -31,7 +31,7 @@ struct PendingRingtoneIndex: Identifiable {
 
 /// The main grid view that displays all sound buttons in a scrollable 3-column layout.
 /// Handles sound playback, saving, sharing, and ringtone setup functionality.
-struct SoundboardGridView: View {
+struct SoundGridView: View {
     /// Total number of sound buttons to display in the grid.
     let numberOfButtons = 32
     
@@ -199,7 +199,7 @@ struct SoundboardGridView: View {
 }
 
 #Preview {
-    SoundboardGridView()
+    SoundGridView()
 }
 
 

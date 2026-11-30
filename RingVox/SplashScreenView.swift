@@ -40,13 +40,13 @@ struct SplashScreenView: View {
                     .opacity(opacity)
                 
                 // App title placeholder
-                Text("App Title")
+                Text("RingVox")
                     .font(.system(size: 36, weight: .bold, design: .rounded))
                     .foregroundColor(.primary)
                     .opacity(opacity)
                 
                 // Tagline placeholder
-                Text("Your Soundboard Experience")
+                Text("Ringtones that sound like you")
                     .font(.system(size: 18, weight: .medium, design: .default))
                     .foregroundColor(.secondary)
                     .opacity(opacity * 0.8)

@@ -91,8 +91,8 @@ These can stop App Store approval or cut ad revenue.
 - [x] **[v1.0] Local remote URL:** `origin` now points at `https://github.com/matthew-dennis/RingVox.git` (verified)
 - [x] **[v1.0] Local folder:** renamed on disk to `~/Developer/github.com/matthew-dennis/RingVox` (reopen the repo in GitKraken from the new path if it still shows the old one)
 - [x] **[v1.0] Claude Code memory:** moved to the new folder path (git workflow, product strategy), with the new locations noted
-- [ ] **[v1.0] In-app text:** replace the placeholder "App Title" in the header and splash with RingVox (or remove with the splash/new navigation)
-- [ ] **[v1.0] Type and file names:** soundboard-era names (`SoundboardGridView`, `SoundButton`, `AudioControlBar` and similar) — rename or remove as Tones and My Sounds replace them (see section 12)
+- [x] **[v1.0] In-app text:** header and splash say **RingVox**; the splash tagline is "Ringtones that sound like you"
+- [x] **[v1.0] Type and file names:** `SoundboardGridView` → `SoundGridView`; "soundboard" removed from code comments. `SoundButton` and `AudioControlBar` keep their generic names; grid-only types are removed when Tones and My Sounds replace them (section 12)
 - [ ] **[v1.0] AdMob:** register the app in AdMob as **RingVox** with the new bundle ID to get the real app ID and ad unit IDs (feeds the Ad IDs item below)
 - [ ] **[v1.0] App Store Connect:** create the app record as **RingVox** with `com.compiledfromsource.RingVox` (same as "Reserve the name" in section 1)
 - [ ] **[later] Old build data:** optionally delete Xcode's old `SoundboardTemplate-…` folder in DerivedData to free space

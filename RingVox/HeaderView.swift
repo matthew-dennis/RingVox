@@ -22,7 +22,7 @@ struct HeaderView: View {
         // Horizontal stack containing title and settings button
         HStack {
             // App title text
-            Text("App Title")
+            Text("RingVox")
                 .font(.largeTitle)
                 .fontWeight(.bold)
                 .padding(.leading)
