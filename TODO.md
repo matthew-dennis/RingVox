@@ -78,7 +78,7 @@
 - [ ] **[v1.0] Edit for ringtones:** trim every tone to under 30 seconds, clean start/end, short fades, consistent loudness; tones meant to sit under a voice should leave room for speech; export as M4A (AAC)
 - [ ] **[v1.0] Content volume:** the 18 tones in the tone list, sourced, edited and recorded
 - [ ] **[later] More tones:** add tones occasionally (e.g. seasonal) if usage shows demand
-- [ ] **[v1.0] Replace the placeholder sounds:** `sound_1…sound_32.mp3` have no verified source — remove them and ship only the sourced tones
+- [x] **[v1.0] Replace the placeholder sounds:** `sound_1…sound_32.mp3` removed (no verified source); only sourced tones will ship
 
 ## 2. Release blockers
 
@@ -136,7 +136,7 @@ These can stop App Store approval or cut ad revenue.
 ## 4. Ringtones
 
 - [ ] **[v1.0] Set as Ringtone flow:** share the sound as an M4A under 30 seconds with a clear file name, so the share sheet shows **Use as Ringtone**
-- [ ] **[v1.0] Fallback & instructions:** "Use as Ringtone" is reported as hit and miss — add a **Save to Files** action, and rewrite the ringtone instructions (`InitialRingtoneInstructionsView`) for the iOS 26 steps plus the fallback (Files → Share → More → Use as Ringtone); mention text tones and alarms (Settings → Sounds & Haptics)
+- [ ] **[v1.0] Fallback & instructions:** "Use as Ringtone" is reported as hit and miss — add a **Save to Files** action, and rewrite the ringtone instructions (the old `InitialRingtoneInstructionsView` was removed with the soundboard UI) for the iOS 26 steps plus the fallback (Files → Share → More → Use as Ringtone); mention text tones and alarms (Settings → Sounds & Haptics)
 - [ ] **[v1.0] One for each contact:** encourage and explain per-contact ringtones (iOS doesn't let apps assign them — guide the user: Contacts → contact → Edit → Ringtone), in the app and the listing
 - [ ] **[v1.0] Help & support:** an FAQ/help page ("Use as Ringtone doesn't appear", "how to set a text tone or contact ringtone") and a support email, linked from About
 
@@ -186,13 +186,13 @@ These can stop App Store approval or cut ad revenue.
 
 ## 9. Visual refresh
 
-- [ ] **[v1.0] Tab bar & navigation:** Create / Tones / My Sounds with `NavigationStack` and native large titles; settings in the toolbar
+- [ ] **[v1.0] Tab bar & navigation:** Create / Tones / My Sounds with `NavigationStack` and native large titles; settings in the toolbar — skeleton done (placeholder screens, gear opens Settings); fills in as each screen is built
 - [ ] **[v1.0] Create screens:** build the Write → Style → Set screens from the mockup; one primary button per screen
 - [ ] **[v1.0] Lists:** Tones and My Sounds as clean grouped lists with play and "Set as ringtone" actions (replaces the soundboard grid)
 - [ ] **[v1.0] Accent color:** define a brand color in `AccentColor` and use it instead of system blue
 - [ ] **[v1.0] Dark mode & contrast:** check every screen in dark mode; text at ≥4.5:1 contrast
 - [x] **[v1.0] Remove the splash screen:** removed (`SplashScreenView` deleted); the main screen shows as soon as the app starts, and the banner loads into its reserved space
-- [ ] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls
+- [ ] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls — one shared adaptive banner now sits below the tab bar; confirm against AdMob's accidental-click policy
 
 ## 10. Onboarding & polish
 
@@ -243,11 +243,11 @@ These can stop App Store approval or cut ad revenue.
 
 ## 12. Code cleanup
 
-- [ ] **[v1.0]** Remove soundboard-only code that the new design doesn't use (grid tiles, repeat mode, now-playing bar) once Tones and My Sounds replace them
+- [x] **[v1.0]** Remove soundboard-only code that the new design doesn't use: grid, tiles, now-playing bar, header, old instructions and placeholder sounds removed. `SoundManager` still has repeat mode — trim it when previews are built
 - [ ] **[v1.0]** `SoundFileManager`: save and share both copy to the same temp filename — use unique temp names
 - [ ] **[v1.0]** `SoundFileManager`: remove the unused `from viewController:` parameter and `SoundFileError.photoLibraryAccessDenied`
 - [ ] **[v1.0]** Find the root view controller in one helper instead of three copies (`connectedScenes.first…windows.first`)
-- [ ] **[v1.0]** `SoundGridView`: drop the redundant `shareableURL = nil` / `pendingRingtoneIndex = nil` resets and the 0.3s `asyncAfter` hacks (or remove with the grid)
+- [x] **[v1.0]** `SoundGridView` (removed with the grid): drop the redundant `shareableURL = nil` / `pendingRingtoneIndex = nil` resets and the 0.3s `asyncAfter` hacks (or remove with the grid)
 - [x] **[v1.0]** `BannerAdView`: removed the unused `onAdLoaded` callback
 - [x] **[v1.0]** `AdManager.isAdLoaded` removed with the splash; `AdManager` now only holds ad configuration
 - [ ] **[v1.0]** Remove dead `#available(iOS 14.5, *)` branches in `PrivacyManager`

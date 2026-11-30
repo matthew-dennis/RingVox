@@ -6,6 +6,12 @@
 
 import SwiftUI
 
+/// A file URL to present in the share sheet; setting one triggers `.sheet(item:)`.
+struct ShareableURL: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 /// A SwiftUI view that wraps UIKit's UIActivityViewController to display the native iOS share sheet.
 /// This allows users to share sound files via various methods (Messages, Mail, AirDrop, etc.).
 struct ShareSheet: UIViewControllerRepresentable {

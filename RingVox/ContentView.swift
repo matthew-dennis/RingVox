@@ -4,49 +4,138 @@
 //
 //  Created by Matthew Dennis on 12/26/25.
 //
-//  This is the main content view of the app, containing the header, sound grid, and banner ad.
+//  The app's root: three tabs (Create, Tones, My Sounds) with one banner ad below.
 
 import SwiftUI
-import GoogleMobileAds
 
-/// The main content view that serves as the root of the app's user interface.
-/// It arranges the header, sound grid, and banner ad in a vertical stack.
+/// Root view: the tab bar plus a single shared banner ad.
 struct ContentView: View {
-    /// Ad configuration (banner ad unit ID)
-    private let adManager = AdManager.shared
-
-    /// Available width for the banner ad, measured from the layout.
-    @State private var adWidth: CGFloat = 0
+    /// Available width for the banner ad, measured from the whole layout.
+    @State private var bannerWidth: CGFloat = 0
 
     var body: some View {
-        // Vertical stack with no spacing between elements
         VStack(spacing: 0) {
-            // Header area with app title and settings button
-            HeaderView()
-            
-            // Scrollable grid of sound buttons
-            SoundGridView()
-
-            // Banner ad sits in the layout between the grid and the controls,
-            // so it never covers grid content or the control bar.
-            // Anchored adaptive size: full screen width, with the height Google picks
-            // for that width, so the ad fills the row edge to edge.
-            if adWidth > 0 {
-                let adSize = currentOrientationAnchoredAdaptiveBanner(width: adWidth)
-                // Explicit width: the banner's own intrinsic size can be wider than the
-                // screen (e.g. a 728pt creative), which would otherwise stretch the layout
-                BannerAdView(adUnitID: adManager.adUnitID, adSize: adSize)
-                    .frame(width: adWidth, height: adSize.size.height)
+            TabView {
+                Tab("Create", systemImage: "waveform") {
+                    CreateTab()
+                }
+                Tab("Tones", systemImage: "bell") {
+                    TonesTab()
+                }
+                Tab("My Sounds", systemImage: "music.note.list") {
+                    MySoundsTab()
+                }
             }
 
-            // Audio control bar with playback information and loop toggle
-            AudioControlBar()
+            // One banner for the whole app, so only one ad loads at a time
+            AdaptiveBanner(width: bannerWidth)
         }
-        // Measure the available width (excludes safe-area insets) for the adaptive banner
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
-            adWidth = width
+            bannerWidth = width
+        }
+    }
+}
+
+// MARK: - Tabs (placeholders until each screen is built)
+
+/// Create: where announcer ringtones are made (Write → Style → Set).
+struct CreateTab: View {
+    #if DEBUG
+    @State private var showCoreTest = false
+    #endif
+
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView {
+                Label("Make a ringtone", systemImage: "waveform")
+            } description: {
+                Text("Type a name, pick a voice and an effect, and set it as your ringtone. This screen is coming next.")
+            } actions: {
+                #if DEBUG
+                Button("Open core test") { showCoreTest = true }
+                    .buttonStyle(.bordered)
+                #endif
+            }
+            .navigationTitle("Create")
+            .toolbar {
+                #if DEBUG
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showCoreTest = true
+                    } label: {
+                        Image(systemName: "flask")
+                    }
+                    .accessibilityLabel("Core test")
+                }
+                #endif
+                ToolbarItem(placement: .topBarTrailing) {
+                    SettingsButton()
+                }
+            }
+            #if DEBUG
+            .sheet(isPresented: $showCoreTest) {
+                CoreTestView()
+            }
+            #endif
+        }
+    }
+}
+
+/// Tones: the small library of ready-made tones.
+struct TonesTab: View {
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView(
+                "Tones",
+                systemImage: "bell",
+                description: Text("Ready-made tones to use as ringtones, text tones and alarms, or under a voice.")
+            )
+            .navigationTitle("Tones")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SettingsButton()
+                }
+            }
+        }
+    }
+}
+
+/// My Sounds: ringtones the user has made.
+struct MySoundsTab: View {
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView(
+                "No sounds yet",
+                systemImage: "music.note.list",
+                description: Text("Ringtones you make will appear here.")
+            )
+            .navigationTitle("My Sounds")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SettingsButton()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Shared pieces
+
+/// Toolbar gear that opens Settings.
+struct SettingsButton: View {
+    @State private var showSettings = false
+
+    var body: some View {
+        Button {
+            showSettings = true
+        } label: {
+            Image(systemName: "gearshape")
+        }
+        .accessibilityLabel("Settings")
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
         }
     }
 }
