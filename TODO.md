@@ -81,9 +81,25 @@ These can stop App Store approval or cut ad revenue.
 
 - [ ] **[v1.0] App icon:** the `AppIcon` set has no images (uploads are rejected without one) — add a 1024×1024 icon with dark and tinted variants, or an Icon Composer icon
 - [ ] **[v1.0] iPad & landscape:** the target supports iPad and landscape, but the layout is untested there. Either make it work or limit to iPhone portrait (supporting iPad also requires iPad screenshots)
-- [x] **[v1.0] Project rename & bundle ID:** Xcode project, workspace, target, scheme, source folder and app entry point renamed to **RingVox**; bundle ID **`com.compiledfromsource.RingVox`** (permanent once uploaded); builds and runs
-- [ ] **[v1.0] GitHub repository:** rename `SoundboardTemplate` → `RingVox` on GitHub (Settings → General); then update the local remote URL (GitHub redirects the old one meanwhile)
-- [ ] **[v1.0] Identity:** set version and build number for release; replace the placeholder "App Title" text in the header and splash (display name already shows as RingVox)
+### Rename to RingVox
+
+- [x] **[v1.0] Xcode project:** project, workspace, target, scheme, source folder (`RingVox/`) and app entry point (`RingVoxApp`) renamed; old-name references removed from code and project files; builds and runs
+- [x] **[v1.0] Bundle ID:** **`com.compiledfromsource.RingVox`** (permanent once the app is uploaded to App Store Connect)
+- [x] **[v1.0] Display name:** shows as **RingVox** under the app icon (follows the target name)
+- [ ] **[v1.0] Open the new workspace:** use `RingVox.xcworkspace` from now on — the `SoundboardTemplate` workspace no longer exists (remove it from Xcode's recent projects)
+- [ ] **[v1.0] GitHub repository:** rename `SoundboardTemplate` → `RingVox` (repo → Settings → General → Repository name); GitHub redirects the old URL
+- [ ] **[v1.0] Local remote URL:** after the GitHub rename, point `origin` at the new URL (`git remote set-url origin https://github.com/matthew-dennis/RingVox.git`)
+- [ ] **[v1.0] Local folder:** optionally rename the folder on disk from `SoundboardTemplate` to `RingVox` — close Xcode and GitKraken first, then reopen the repo in GitKraken from the new path
+- [ ] **[v1.0] Claude Code memory:** Claude's saved memory for this project (git workflow, product strategy) is tied to the folder path — if the folder is renamed, ask Claude to move its project memory to the new path so it carries over
+- [ ] **[v1.0] In-app text:** replace the placeholder "App Title" in the header and splash with RingVox (or remove with the splash/new navigation)
+- [ ] **[v1.0] Type and file names:** soundboard-era names (`SoundboardGridView`, `SoundButton`, `AudioControlBar` and similar) — rename or remove as Tones and My Sounds replace them (see section 12)
+- [ ] **[v1.0] AdMob:** register the app in AdMob as **RingVox** with the new bundle ID to get the real app ID and ad unit IDs (feeds the Ad IDs item below)
+- [ ] **[v1.0] App Store Connect:** create the app record as **RingVox** with `com.compiledfromsource.RingVox` (same as "Reserve the name" in section 1)
+- [ ] **[later] Old build data:** optionally delete Xcode's old `SoundboardTemplate-…` folder in DerivedData to free space
+
+### Release identity
+
+- [ ] **[v1.0] Version and build number:** set for the first release (e.g. 1.0 / 1)
 - [ ] **[v1.0] Minimum iOS version:** keep iOS 26 (Use as Ringtone needs it); confirm `IPHONEOS_DEPLOYMENT_TARGET` is 26.0 rather than 26.2 unless a 26.2 API is needed
 - [ ] **[v1.0] Export compliance:** add `ITSAppUsesNonExemptEncryption = NO` to Info.plist so each upload doesn't ask
 - [ ] **[v1.0] Build toolchain:** keep building with Xcode 26 / iOS 26 SDK (required for uploads since April 28, 2026)
