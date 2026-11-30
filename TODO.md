@@ -142,6 +142,10 @@ These can stop App Store approval or cut ad revenue.
 
 ## 5. Create
 
+- [x] **[v1.0] Core test built** (debug-only flask button in the header → `CoreTestView`): phrase → system voice → effect → self-made chime underneath → M4A → share sheet. In the simulator: renders a 2.6s stereo AAC file, the share sheet offers **Use as Ringtone** and **Save to Files**, and Use as Ringtone hands off to Settings
+- [ ] **[v1.0] Core test on a real iPhone:** (1) does the voice sound good enough — download enhanced/premium voices in Settings → Accessibility → Spoken Content → Voices and compare; (2) does Use as Ringtone add it under Settings → Sounds & Haptics → Ringtone and does it ring; (3) how long rendering takes (simulator: ~4s)
+- [ ] **[v1.0] Novelty voices:** iOS includes 15 fun "novelty" English voices (e.g. Zarvox, Whisper, Bad News) — decide whether to offer some as fun announcer voices (check how they sound and render on device first)
+- [ ] **[v1.0] Remove the core test screen** (or keep it debug-only) before release
 - [ ] **[v1.0] Name-announcer ringtones:** type a name and pick a template chip ("{name} is calling", "{name}, pick up!", "Boss alert: {name}"…) or write free text, choose a system voice, optionally place it over a tone (fixed mix: the tone is ducked under the voice automatically), and render it to an M4A on device (`AVSpeechSynthesizer.write`); saved to My Sounds
 - [ ] **[v1.0] Voice quality:** offer Apple's **enhanced/premium** system voices (prompt to download them if missing) — AI-voice competitors can sound better, so test against their samples early; quality must hold up in the preview video
 - [ ] **[v1.0] Voice effects:** apply effects to announcers, recordings and imports — chipmunk/deep (pitch), robot, echo, reverse — with live preview, rendered offline with `AVAudioEngine`; save as a new sound

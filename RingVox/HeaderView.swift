@@ -17,7 +17,12 @@ struct HeaderView: View {
     /// Controls the presentation detent (size) of the settings sheet.
     /// Can be either .large or .medium.
     @State private var selectedDetent: PresentationDetent = .large
-    
+
+    #if DEBUG
+    /// Shows the debug-only Core test screen.
+    @State private var showCoreTest = false
+    #endif
+
     var body: some View {
         // Horizontal stack containing title and settings button
         HStack {
@@ -29,7 +34,19 @@ struct HeaderView: View {
             
             // Spacer pushes the settings button to the right
             Spacer()
-            
+
+            #if DEBUG
+            // Debug-only: core ringtone test (not shown in release builds)
+            Button {
+                showCoreTest = true
+            } label: {
+                Image(systemName: "flask")
+                    .font(.title2)
+                    .foregroundColor(.primary)
+            }
+            .accessibilityLabel("Core test")
+            #endif
+
             // Settings button that opens the settings sheet
             Button(action: {
                 // Reset to large detent and show settings
@@ -51,6 +68,11 @@ struct HeaderView: View {
                 // Allow sheet to be presented at large or medium size
                 .presentationDetents([.large, .medium], selection: $selectedDetent)
         }
+        #if DEBUG
+        .sheet(isPresented: $showCoreTest) {
+            CoreTestView()
+        }
+        #endif
     }
 }
 

@@ -1,0 +1,329 @@
+//
+//  AnnouncerRenderer.swift
+//  RingVox
+//
+//  Renders a spoken announcer ringtone to an M4A file on device:
+//  system voice (text-to-speech) → optional voice effect → optional tone underneath
+//  (fixed mix, tone kept quiet under the voice) → AAC file under 30 seconds.
+
+import AVFoundation
+
+/// Voice effects offered on the Style screen.
+enum VoiceEffect: String, CaseIterable, Identifiable {
+    case none = "None"
+    case robot = "Robot"
+    case chipmunk = "Chipmunk"
+    case deep = "Deep"
+
+    var id: String { rawValue }
+}
+
+/// A rendered ringtone file and facts about it.
+struct RenderedRingtone {
+    let url: URL
+    let duration: Double
+    let fileSize: Int64
+    let voiceName: String
+}
+
+enum AnnouncerRenderError: LocalizedError {
+    case emptyText
+    case noSpeech
+    case tooLong(Double)
+    case renderFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .emptyText: return "Type something to say."
+        case .noSpeech: return "The voice didn't produce any audio. Try another voice."
+        case .tooLong(let seconds): return "That's \(Int(seconds.rounded())) seconds. Ringtones must be under 30 seconds."
+        case .renderFailed: return "Couldn't create the ringtone file."
+        }
+    }
+}
+
+/// Renders announcer ringtones. Keep one instance alive while rendering
+/// (the speech synthesizer must stay in memory until it finishes).
+nonisolated final class AnnouncerRenderer: @unchecked Sendable {
+    /// iOS rejects ringtones of 30 seconds or longer.
+    static let maxDuration: Double = 29.5
+    /// Silence before the voice starts, so the tone opens the ringtone.
+    static let leadIn: Double = 0.4
+    /// Time after the voice ends, so the ringtone doesn't cut off abruptly.
+    static let tail: Double = 1.0
+    /// Tone volume under the voice (fixed mix: the tone sits well below speech).
+    static let toneVolume: Float = 0.22
+
+    private static let outputSampleRate: Double = 44_100
+
+    private var synthesizer: AVSpeechSynthesizer?
+
+    /// English voices installed on this device: natural voices before novelty
+    /// voices (Albert, Zarvox, Whisper…), then best quality first, then by name.
+    static func availableVoices() -> [AVSpeechSynthesisVoice] {
+        AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix("en") }
+            .sorted {
+                if isNovelty($0) != isNovelty($1) {
+                    return !isNovelty($0)
+                }
+                if $0.quality.rawValue != $1.quality.rawValue {
+                    return $0.quality.rawValue > $1.quality.rawValue
+                }
+                return $0.name < $1.name
+            }
+    }
+
+    /// Apple's novelty voices (fun character voices like Zarvox or Whisper).
+    static func isNovelty(_ voice: AVSpeechSynthesisVoice) -> Bool {
+        voice.voiceTraits.contains(.isNoveltyVoice)
+    }
+
+    /// Renders the phrase to an M4A file in the temporary directory.
+    func render(text: String,
+                voice: AVSpeechSynthesisVoice,
+                effect: VoiceEffect,
+                includeTone: Bool) async throws -> RenderedRingtone {
+        let phrase = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !phrase.isEmpty else { throw AnnouncerRenderError.emptyText }
+
+        let speech = try await synthesize(phrase, voice: voice)
+        let url = Self.outputURL(for: phrase)
+        let duration = try Self.mix(speech: speech, effect: effect, includeTone: includeTone, to: url)
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
+        return RenderedRingtone(url: url, duration: duration, fileSize: size, voiceName: voice.name)
+    }
+
+    // MARK: - Speech
+
+    /// Collects the synthesizer's audio into one float buffer.
+    private func synthesize(_ text: String, voice: AVSpeechSynthesisVoice) async throws -> AVAudioPCMBuffer {
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = voice
+
+        let synth = AVSpeechSynthesizer()
+        synthesizer = synth
+        defer { synthesizer = nil }
+
+        let collector = SpeechCollector()
+        return try await withCheckedThrowingContinuation { continuation in
+            synth.write(utterance) { @Sendable buffer in
+                collector.receive(buffer, continuation: continuation)
+            }
+        }
+    }
+
+    // MARK: - Mixing
+
+    /// Mixes voice (with effect) and tone offline and writes an AAC file.
+    /// Returns the duration in seconds.
+    private static func mix(speech: AVAudioPCMBuffer,
+                            effect: VoiceEffect,
+                            includeTone: Bool,
+                            to url: URL) throws -> Double {
+        let speechFormat = speech.format
+        let voiceDuration = Double(speech.frameLength) / speechFormat.sampleRate
+        guard leadIn + voiceDuration < maxDuration else {
+            throw AnnouncerRenderError.tooLong(leadIn + voiceDuration)
+        }
+        let totalDuration = min(leadIn + voiceDuration + tail, maxDuration)
+
+        let engine = AVAudioEngine()
+
+        // Voice chain: player → effect → main mixer
+        let voicePlayer = AVAudioPlayerNode()
+        engine.attach(voicePlayer)
+        var lastNode: AVAudioNode = voicePlayer
+        switch effect {
+        case .none:
+            break
+        case .robot:
+            let distortion = AVAudioUnitDistortion()
+            distortion.loadFactoryPreset(.speechAlienChatter)
+            distortion.wetDryMix = 55
+            engine.attach(distortion)
+            engine.connect(lastNode, to: distortion, format: speechFormat)
+            lastNode = distortion
+        case .chipmunk, .deep:
+            let timePitch = AVAudioUnitTimePitch()
+            timePitch.pitch = effect == .chipmunk ? 800 : -550
+            engine.attach(timePitch)
+            engine.connect(lastNode, to: timePitch, format: speechFormat)
+            lastNode = timePitch
+        }
+        engine.connect(lastNode, to: engine.mainMixerNode, format: speechFormat)
+
+        // Tone underneath (self-generated chime)
+        var tonePlayer: AVAudioPlayerNode?
+        var toneBuffer: AVAudioPCMBuffer?
+        if includeTone, let chime = ToneGenerator.chime(duration: totalDuration, sampleRate: outputSampleRate) {
+            let player = AVAudioPlayerNode()
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: chime.format)
+            player.volume = toneVolume
+            tonePlayer = player
+            toneBuffer = chime
+        }
+
+        guard let outputFormat = AVAudioFormat(standardFormatWithSampleRate: outputSampleRate, channels: 2) else {
+            throw AnnouncerRenderError.renderFailed
+        }
+        try engine.enableManualRenderingMode(.offline, format: outputFormat, maximumFrameCount: 4096)
+        try engine.start()
+
+        voicePlayer.scheduleBuffer(
+            speech,
+            at: AVAudioTime(sampleTime: AVAudioFramePosition(leadIn * speechFormat.sampleRate),
+                            atRate: speechFormat.sampleRate)
+        )
+        voicePlayer.play()
+        if let tonePlayer, let toneBuffer {
+            tonePlayer.scheduleBuffer(toneBuffer, at: nil)
+            tonePlayer.play()
+        }
+
+        try? FileManager.default.removeItem(at: url)
+        let settings: [String: Any] = [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: outputSampleRate,
+            AVNumberOfChannelsKey: 2,
+            AVEncoderBitRateKey: 128_000
+        ]
+        let file = try AVAudioFile(forWriting: url, settings: settings,
+                                   commonFormat: .pcmFormatFloat32, interleaved: false)
+        guard let renderBuffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat,
+                                                  frameCapacity: engine.manualRenderingMaximumFrameCount) else {
+            throw AnnouncerRenderError.renderFailed
+        }
+
+        let totalFrames = AVAudioFramePosition(totalDuration * outputSampleRate)
+        while engine.manualRenderingSampleTime < totalFrames {
+            let remaining = totalFrames - engine.manualRenderingSampleTime
+            let frames = AVAudioFrameCount(min(Int64(renderBuffer.frameCapacity), remaining))
+            switch try engine.renderOffline(frames, to: renderBuffer) {
+            case .success:
+                try file.write(from: renderBuffer)
+            case .insufficientDataFromInputNode, .cannotDoInCurrentContext:
+                continue
+            case .error:
+                throw AnnouncerRenderError.renderFailed
+            @unknown default:
+                throw AnnouncerRenderError.renderFailed
+            }
+        }
+
+        voicePlayer.stop()
+        tonePlayer?.stop()
+        engine.stop()
+        file.close()
+        return totalDuration
+    }
+
+    /// A readable, unique-enough file name, e.g. "Mom is calling.m4a".
+    private static func outputURL(for phrase: String) -> URL {
+        let cleaned = phrase
+            .components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>"))
+            .joined()
+            .prefix(40)
+        let name = cleaned.isEmpty ? "RingVox" : String(cleaned)
+        return FileManager.default.temporaryDirectory.appendingPathComponent("\(name).m4a")
+    }
+}
+
+// MARK: - Speech collection
+
+/// Gathers the synthesizer's buffers (called on a background queue) and
+/// resumes once the end-of-speech marker (an empty buffer) arrives.
+nonisolated private final class SpeechCollector: @unchecked Sendable {
+    private let lock = NSLock()
+    private var chunks: [AVAudioPCMBuffer] = []
+    private var finished = false
+
+    func receive(_ buffer: AVAudioBuffer,
+                 continuation: CheckedContinuation<AVAudioPCMBuffer, Error>) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !finished, let pcm = buffer as? AVAudioPCMBuffer else { return }
+
+        if pcm.frameLength == 0 {
+            finished = true
+            if let joined = Self.join(chunks) {
+                continuation.resume(returning: joined)
+            } else {
+                continuation.resume(throwing: AnnouncerRenderError.noSpeech)
+            }
+            return
+        }
+        if let floatCopy = Self.toFloat(pcm) {
+            chunks.append(floatCopy)
+        }
+    }
+
+    /// Converts a speech buffer (often 16-bit) to standard mono float format.
+    private static func toFloat(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: buffer.format.sampleRate, channels: 1),
+              let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: buffer.frameLength),
+              let converter = AVAudioConverter(from: buffer.format, to: format) else { return nil }
+        do {
+            try converter.convert(to: output, from: buffer)
+            return output
+        } catch {
+            return nil
+        }
+    }
+
+    /// Joins the chunks into one continuous buffer.
+    private static func join(_ chunks: [AVAudioPCMBuffer]) -> AVAudioPCMBuffer? {
+        guard let first = chunks.first else { return nil }
+        let total = chunks.reduce(0) { $0 + $1.frameLength }
+        guard total > 0,
+              let joined = AVAudioPCMBuffer(pcmFormat: first.format, frameCapacity: total),
+              let destination = joined.floatChannelData?[0] else { return nil }
+        var offset = 0
+        for chunk in chunks {
+            guard let source = chunk.floatChannelData?[0] else { continue }
+            let count = Int(chunk.frameLength)
+            destination.advanced(by: offset).update(from: source, count: count)
+            offset += count
+        }
+        joined.frameLength = total
+        return joined
+    }
+}
+
+// MARK: - Tone
+
+/// Generates simple self-made tones (no licensing needed).
+nonisolated enum ToneGenerator {
+    /// A soft two-note chime (E6 then C6) repeating every 1.6 seconds.
+    static func chime(duration: Double, sampleRate: Double) -> AVAudioPCMBuffer? {
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else { return nil }
+        let frameCount = AVAudioFrameCount(duration * sampleRate)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let samples = buffer.floatChannelData?[0] else { return nil }
+        buffer.frameLength = frameCount
+        samples.update(repeating: 0, count: Int(frameCount))
+
+        let notes: [(offset: Double, frequency: Double)] = [(0.0, 1318.51), (0.3, 1046.50)]
+        let period = 1.6
+        let noteLength = 1.2
+        var start = 0.0
+        while start < duration {
+            for note in notes {
+                let noteStart = Int((start + note.offset) * sampleRate)
+                let noteFrames = Int(noteLength * sampleRate)
+                for i in 0..<noteFrames {
+                    let index = noteStart + i
+                    guard index < Int(frameCount) else { break }
+                    let t = Double(i) / sampleRate
+                    let envelope = exp(-t * 4.0) * min(1.0, t * 200.0) // fast attack, bell-like decay
+                    let fundamental = sin(2 * .pi * note.frequency * t)
+                    let overtone = 0.3 * sin(2 * .pi * note.frequency * 2.0 * t)
+                    samples[index] += Float(0.35 * envelope * (fundamental + overtone))
+                }
+            }
+            start += period
+        }
+        return buffer
+    }
+}
