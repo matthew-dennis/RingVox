@@ -1,6 +1,6 @@
 //
 //  SoundManager.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This file manages loading and playing sound files using AVFoundation.
 //

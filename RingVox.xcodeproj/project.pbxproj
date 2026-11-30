@@ -11,26 +11,26 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		98CDC0182EFF9B3100DBA0F1 /* SoundboardTemplate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoundboardTemplate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		98CDC0182EFF9B3100DBA0F1 /* RingVox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RingVox.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		98D52A872F075A04009BACFA /* Exceptions for "SoundboardTemplate" folder in "SoundboardTemplate" target */ = {
+		98D52A872F075A04009BACFA /* Exceptions for "RingVox" folder in "RingVox" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 98CDC0172EFF9B3100DBA0F1 /* SoundboardTemplate */;
+			target = 98CDC0172EFF9B3100DBA0F1 /* RingVox */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		98CDC01A2EFF9B3100DBA0F1 /* SoundboardTemplate */ = {
+		98CDC01A2EFF9B3100DBA0F1 /* RingVox */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				98D52A872F075A04009BACFA /* Exceptions for "SoundboardTemplate" folder in "SoundboardTemplate" target */,
+				98D52A872F075A04009BACFA /* Exceptions for "RingVox" folder in "RingVox" target */,
 			);
-			path = SoundboardTemplate;
+			path = RingVox;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,7 +50,7 @@
 		98CDC00F2EFF9B3100DBA0F1 = {
 			isa = PBXGroup;
 			children = (
-				98CDC01A2EFF9B3100DBA0F1 /* SoundboardTemplate */,
+				98CDC01A2EFF9B3100DBA0F1 /* RingVox */,
 				98CDC0192EFF9B3100DBA0F1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -58,7 +58,7 @@
 		98CDC0192EFF9B3100DBA0F1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				98CDC0182EFF9B3100DBA0F1 /* SoundboardTemplate.app */,
+				98CDC0182EFF9B3100DBA0F1 /* RingVox.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -66,9 +66,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		98CDC0172EFF9B3100DBA0F1 /* SoundboardTemplate */ = {
+		98CDC0172EFF9B3100DBA0F1 /* RingVox */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 98CDC0232EFF9B3200DBA0F1 /* Build configuration list for PBXNativeTarget "SoundboardTemplate" */;
+			buildConfigurationList = 98CDC0232EFF9B3200DBA0F1 /* Build configuration list for PBXNativeTarget "RingVox" */;
 			buildPhases = (
 				98CDC0142EFF9B3100DBA0F1 /* Sources */,
 				98CDC0152EFF9B3100DBA0F1 /* Frameworks */,
@@ -79,14 +79,14 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				98CDC01A2EFF9B3100DBA0F1 /* SoundboardTemplate */,
+				98CDC01A2EFF9B3100DBA0F1 /* RingVox */,
 			);
-			name = SoundboardTemplate;
+			name = RingVox;
 			packageProductDependencies = (
 				98D52A892F075E76009BACFA /* GoogleMobileAds */,
 			);
-			productName = SoundboardTemplate;
-			productReference = 98CDC0182EFF9B3100DBA0F1 /* SoundboardTemplate.app */;
+			productName = RingVox;
+			productReference = 98CDC0182EFF9B3100DBA0F1 /* RingVox.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -104,7 +104,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 98CDC0132EFF9B3100DBA0F1 /* Build configuration list for PBXProject "SoundboardTemplate" */;
+			buildConfigurationList = 98CDC0132EFF9B3100DBA0F1 /* Build configuration list for PBXProject "RingVox" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -121,7 +121,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				98CDC0172EFF9B3100DBA0F1 /* SoundboardTemplate */,
+				98CDC0172EFF9B3100DBA0F1 /* RingVox */,
 			);
 		};
 /* End PBXProject section */
@@ -278,7 +278,7 @@
 				DEVELOPMENT_TEAM = XKL3LPVT46;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = SoundboardTemplate/Info.plist;
+				INFOPLIST_FILE = RingVox/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -289,7 +289,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.compiledfromsource.SoundboardTemplate;
+				PRODUCT_BUNDLE_IDENTIFIER = com.compiledfromsource.RingVox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -311,7 +311,7 @@
 				DEVELOPMENT_TEAM = XKL3LPVT46;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = SoundboardTemplate/Info.plist;
+				INFOPLIST_FILE = RingVox/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -322,7 +322,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.compiledfromsource.SoundboardTemplate;
+				PRODUCT_BUNDLE_IDENTIFIER = com.compiledfromsource.RingVox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -337,7 +337,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		98CDC0132EFF9B3100DBA0F1 /* Build configuration list for PBXProject "SoundboardTemplate" */ = {
+		98CDC0132EFF9B3100DBA0F1 /* Build configuration list for PBXProject "RingVox" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				98CDC0212EFF9B3200DBA0F1 /* Debug */,
@@ -346,7 +346,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		98CDC0232EFF9B3200DBA0F1 /* Build configuration list for PBXNativeTarget "SoundboardTemplate" */ = {
+		98CDC0232EFF9B3200DBA0F1 /* Build configuration list for PBXNativeTarget "RingVox" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				98CDC0242EFF9B3200DBA0F1 /* Debug */,

@@ -1,6 +1,6 @@
 //
-//  SoundboardTemplateApp.swift
-//  SoundboardTemplate
+//  RingVoxApp.swift
+//  RingVox
 //
 //  Created by Matthew Dennis on 12/26/25.
 //
@@ -11,7 +11,7 @@ import GoogleMobileAds
 
 /// The main app struct that serves as the entry point for the application.
 @main
-struct SoundboardTemplateApp: App {
+struct RingVoxApp: App {
     /// Controls whether the splash screen is currently displayed.
     @State private var showSplash = true
     /// Reference to AdManager to observe ad loading state

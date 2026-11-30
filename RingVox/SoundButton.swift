@@ -1,6 +1,6 @@
 //
 //  SoundButton.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This file contains the individual sound button component used in the soundboard grid.
 

@@ -1,6 +1,6 @@
 //
 //  BannerAdView.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This file contains the SwiftUI wrapper for displaying Google AdMob banner ads.
 //  It bridges UIKit's GADBannerView to work within SwiftUI views.

@@ -1,6 +1,6 @@
 //
 //  InitialRingtoneInstructionsView.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This view displays initial instructions before saving a sound file for use as a ringtone.
 

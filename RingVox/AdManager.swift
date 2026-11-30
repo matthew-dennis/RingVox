@@ -1,6 +1,6 @@
 //
 //  AdManager.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  Manages ad loading state to coordinate with splash screen dismissal.
 

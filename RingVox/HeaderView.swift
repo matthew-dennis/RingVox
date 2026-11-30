@@ -1,6 +1,6 @@
 //
 //  HeaderView.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  Created by Matthew Dennis on 12/26/25.
 //

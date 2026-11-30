@@ -1,6 +1,6 @@
 //
 //  ShareSheet.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This file contains a SwiftUI wrapper for the native iOS share sheet (UIActivityViewController).
 

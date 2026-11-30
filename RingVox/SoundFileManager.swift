@@ -1,6 +1,6 @@
 //
 //  SoundFileManager.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This file manages saving and sharing sound files using the document picker and share sheet.
 
@@ -20,7 +20,7 @@ class SoundFileManager {
     
     /// Serial queue for thread-safe access to activeDelegates array.
     /// All array read/write operations are synchronized through this queue.
-    private let delegatesQueue = DispatchQueue(label: "com.soundboardtemplate.soundfilemanager.delegates")
+    private let delegatesQueue = DispatchQueue(label: "com.compiledfromsource.ringvox.soundfilemanager.delegates")
     
     /// Private initializer to enforce singleton pattern.
     private init() {}

@@ -1,6 +1,6 @@
 //
 //  PrivacyManager.swift
-//  SoundboardTemplate
+//  RingVox
 //
 //  This file manages App Tracking Transparency (ATT) permissions for ad personalization.
 //  Required for iOS 14.5+ to request user permission before accessing IDFA.
