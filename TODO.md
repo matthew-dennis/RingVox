@@ -38,14 +38,14 @@
   - **v1.1:** general layering (recordings over tones), premium packs (paid), favorites/search, retention features
   - **Later:** widgets/Control Center, Siri & Shortcuts
   - Why effects and rewarded ads are in v1.0: effects are cheap to build and, with the announcer, make the "make your own" pitch strong for the market and App Review (4.3); rewarded ads are the main revenue lever (~10–20× banner earnings per view) and are opt-in, so they fit "no annoying ads"
-- [ ] ⚠️ **[v1.0] EU trader status (Digital Services Act):** a monetized app counts as a "trader", which requires publishing an address, phone number and email on EU App Store listings; without a declared status the app isn't available in the EU. Decide whether to publish as an individual (your personal details) or set up an LLC/business entity first
-- [ ] **[v1.0] Name & identity:** pick the app name and look (no other brands' names, logos or characters)
-- [ ] **[v1.0] Screen structure:** decide where Create, Sound packs and My Sounds live — e.g. tabs (Create / Sounds / My Sounds) or a prominent "Create" button over the packs grid. The first screen should lead to the announcer
+- [ ] ⚠️ **[v1.0] EU trader status (Digital Services Act):** a monetized app counts as a "trader", which requires publishing an address, phone number and email on EU App Store listings; without a declared status the app isn't available in the EU. Decide whether to publish as an individual (your personal details) or set up an LLC/business entity first (**deferred — must be settled before submitting to App Store Connect**)
+- [ ] **[v1.0] Name & identity:** pick the app name and look (no other brands' names, logos or characters). **Style decided:** a short, brandable name plus a descriptive App Store subtitle (e.g. "Name & Voice Ringtones")
+- [x] **[v1.0] Screen structure:** **decided — three tabs:** **Create** (announcer, effects, record/import; the app opens here), **Sounds** (packs soundboard) and **My Sounds** (the user's creations)
 - [ ] **[v1.0] Creation flow design:** sketch the flow before building — type a name/phrase → pick a voice (and optional tone) → pick an effect → preview → save → Set as Ringtone
 - [ ] **[v1.0] First 10 seconds = the announcer:** the first screen, onboarding, screenshots and preview video show "type a name → hear it → it's your ringtone"
 - [ ] **[v1.0] Pitch (Guideline 4.3):** write the 2–3 sentence "why this app" — name-announcer ringtones + voice effects + iOS 26 two-tap ringtones + no subscription, no annoying ads — for the description and App Review notes
 - [ ] **[v1.0] First packs:** choose 2–3 launch packs (e.g. Chimes, Retro, Funny Alerts, Nature, Space)
-- [ ] **[v1.0] Unlock plan:** which effects, voices and sounds are free vs. rewarded-unlock, and whether an unlock is permanent or for 24 hours
+- [ ] **[v1.0] Unlock plan:** which effects, voices and sounds are free vs. rewarded-unlock (**decided: one ad unlocks an item permanently** — so offer plenty of unlockable items)
 - [ ] **[v1.0] Pricing:** price for "Remove ads"
 - [ ] **[v1.1] Pricing:** price for each premium pack (or an "all packs" bundle)
 
