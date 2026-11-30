@@ -2,7 +2,7 @@
 
 **The app:** ringtones that sound like you. Make your phone announce callers *your* way — in your voice, a robot's or a chipmunk's, over any tone. Two taps to set. No subscription, no annoying ads.
 - **Create (the center of the app):** name-announcer ringtones ("It's Mom, pick up!" in a system voice, optionally over a tone), voice effects (chipmunk, deep, robot, echo, reverse), record or import audio, trim and fade to under 30 seconds
-- **Tones:** a small library (~15–25) of polished tones — used under announcers and as ready-made ringtones, text tones and alarms. **No soundboard, no sound packs**
+- **Tones:** a small library of 18 polished tones — used under announcers and as ready-made ringtones, text tones and alarms. **No soundboard, no sound packs**
 - **Ringtones:** iOS 26's native **Use as Ringtone** (share sheet, files under 30 seconds), with a Save to Files fallback and help
 - **Content:** shipped tones are **public domain only** (CC0 and US government audio) or self-made, with a record kept for every file
 - **Money:** one quiet banner + opt-in rewarded ads (permanently unlock premium voices, effects and tones) + one-time "Remove ads". **Never** interstitials, app-open ads or subscriptions
@@ -34,7 +34,7 @@
 ### Decide first
 
 - [ ] ⚠️ **[v1.0] Confirm the v1.0 scope:**
-  - **v1.0:** name-announcer ringtones (incl. announcer over a tone), voice effects, record/import/trim, Use as Ringtone + fallback, tones library (~15–25), banner + rewarded ads + Remove ads, onboarding, visual refresh basics
+  - **v1.0:** name-announcer ringtones (incl. announcer over a tone), voice effects, record/import/trim, Use as Ringtone + fallback, tones library (18 tones), banner + rewarded ads + Remove ads, onboarding, visual refresh basics
   - **v1.1:** general layering (recordings over tones), favorites/search in My Sounds, on-device phrase suggestions, retention features
   - **Later:** widgets/Control Center, Siri & Shortcuts, more tones
   - Why effects and rewarded ads are in v1.0: effects are cheap to build and, with the announcer, make the "make your own" pitch strong for the market and App Review (4.3); rewarded ads are the main revenue lever (~10–20× banner earnings per view) and are opt-in, so they fit "no annoying ads"
@@ -57,10 +57,13 @@
 - [ ] **[v1.0] Competitors to watch:** **Personalized Ringtones** (AI-written scripts, 11 voices, own recording, music underneath, per-contact; $2.99 + credits, "Data Not Collected"), **Voice Changer AI Sound Effects** (TTS, 30+ effects, background mixer, recording; $4.99/week), **Ringtone AI Studio** (AI TTS voice styles; one-time $4.99), **LittyTone** (~6.8K ratings, video-to-ringtone + AI voice; weekly subscriptions); iOS's **Announce Calls** (Siri, free). Recheck before launch
 - [x] **[v1.0] Personal Voice feasibility:** **not feasible for ringtones.** Apps can request permission to *speak* with a user's Personal Voice (iOS 17+), but saving it to a file isn't supported: the system logs "Cannot use AVSpeechSynthesizerBufferCallback with Personal Voices, defaulting to output channel", including for `write(_:toBufferCallback:)` (Apple Developer Forums report, 2023, no workaround). This looks like a deliberate safeguard against voice cloning, so don't work around it (e.g. re-recording the speaker). **The "your own voice" promise is covered by recording yourself saying the phrase** (section 5), with effects
 - [ ] **[later] Personal Voice recheck:** the evidence is a 2023 report; on a real iPhone with Personal Voice set up, try rendering one phrase to a file on the current iOS — if Apple has opened it up, revisit (can't be tested in Simulator)
-- [ ] **[v1.0] Tone list:** pick the ~15–25 launch tones in a few groups (e.g. ringtones: chimes, marimba-style, retro; text and alert tones: pings, bells; fun: boings, fanfares, sci-fi beeps)
+- [x] **[v1.0] Tone list:** **18 tones** (working titles; 6 free, 12 unlock with an ad)
+  - **Ringtones** (melodic, good under a voice): Morning Chime *(free)*, Marimba Bounce *(free)*, Retro Arcade *(free)*, Soft Bells, Lo-fi Pluck, Synth Pulse, Music Box, Steel Drum
+  - **Text and alert tones** (short): Ping *(free)*, Bubble Pop *(free)*, Glass Ding, Bell Tap, Blip Blip, Soft Knock
+  - **Fun:** Boing *(free)*, Fanfare, Sci-fi Beeps, Drumroll
 - [x] **[v1.0] Unlock plan:** **balanced** — free: 4 voices, 4 effects (None, Robot, Chipmunk, Deep) and about a third of the tones; one ad permanently unlocks each of the rest (extra voices, Echo, Reverse, the other tones)
-- [ ] **[v1.0] Pricing:** price for "Remove ads"
-- [ ] **[v1.0] Privacy stance for ads:** personalized ads (more income, "Data Used to Track You" on the listing) or non-personalized by default (less income, cleaner label — competitor Personalized Ringtones shows "Data Not Collected")
+- [x] **[v1.0] Pricing:** "Remove ads" is a one-time **$2.99** (about $2.54 after Apple's 15% small-business commission; matches the closest competitor's $2.99 entry price)
+- [x] **[v1.0] Privacy stance for ads:** **ask, then respect it** — Google's consent form where required (EU/UK/Switzerland) and Apple's tracking prompt; personalized ads only for people who allow it, non-personalized for everyone else. The listing will show "Data Used to Track You"; AdMob collects some data either way, so "Data Not Collected" isn't possible
 
 ### Content (can run in parallel with coding)
 
@@ -73,7 +76,7 @@
 - [ ] **[v1.0] License records:** for every tone, keep the source URL, license proof (screenshot of the CC0 badge or government source page) and download date
 - [ ] **[v1.0] Content pipeline:** write down the steps from source to the tones library (find → check license → edit → normalize → export M4A → record in the license file)
 - [ ] **[v1.0] Edit for ringtones:** trim every tone to under 30 seconds, clean start/end, short fades, consistent loudness; tones meant to sit under a voice should leave room for speech; export as M4A (AAC)
-- [ ] **[v1.0] Content volume:** ~15–25 polished tones at launch
+- [ ] **[v1.0] Content volume:** the 18 tones in the tone list, sourced, edited and recorded
 - [ ] **[later] More tones:** add tones occasionally (e.g. seasonal) if usage shows demand
 - [ ] **[v1.0] Replace the placeholder sounds:** `sound_1…sound_32.mp3` have no verified source — remove them and ship only the sourced tones
 
@@ -111,7 +114,7 @@ These can stop App Store approval or cut ad revenue.
 ### Code & config
 
 - [ ] **[v1.0] GDPR consent:** call Google's consent SDK (UMP, already installed) before loading ads; ads are limited or don't serve in the EU/UK/Switzerland without it
-- [ ] **[v1.0] Tracking prompt (ATT):** request it when the app becomes active (`scenePhase == .active`), ideally through UMP's flow, instead of a 1-second timer in `App.init` (skip entirely if you choose non-personalized ads)
+- [ ] **[v1.0] Tracking prompt (ATT):** request it when the app becomes active (`scenePhase == .active`), ideally through UMP's flow, instead of a 1-second timer in `App.init`; personalized ads only when allowed
 - [ ] **[v1.0] Info.plist cleanup:** remove unused `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, and the `App-Prefs`/`prefs` URL schemes; add `NSMicrophoneUsageDescription` (recording for ringtones and voice effects)
 - [ ] **[v1.0] Privacy manifest:** remove the UserDefaults and file-timestamp API declarations the app's own code doesn't use (re-add any that later code needs)
 - [ ] **[v1.0] Placeholders:** replace the `example.com` links and the App Store ID in Settings
@@ -213,8 +216,8 @@ These can stop App Store approval or cut ad revenue.
 ### App Store Connect
 
 - [ ] **[v1.0] Category:** Music (primary); consider Entertainment as secondary
-- [ ] **[v1.0] Privacy policy URL** (required) that covers AdMob's data collection, the tracking prompt (if used), purchases and microphone use (recordings stay on device)
-- [ ] **[v1.0] App Privacy details ("nutrition label"):** declare what AdMob collects and whether it's used for tracking (depends on the privacy stance decision); add purchase history if applicable; keep it consistent with `PrivacyInfo.xcprivacy`
+- [ ] **[v1.0] Privacy policy URL** (required) that covers AdMob's data collection, consent and the tracking prompt, the Remove ads purchase, and microphone use (recordings stay on device)
+- [ ] **[v1.0] App Privacy details ("nutrition label"):** declare what AdMob collects, including **tracking** (identifiers used for personalized ads when the user allows it); add purchase history if applicable; keep it consistent with `PrivacyInfo.xcprivacy`
 - [ ] **[v1.0] Age rating questionnaire:** answer all questions, including the newer ones (new descriptors must be completed by January 12, 2027)
 - [ ] **[v1.0] Metadata:** name, subtitle, description and support URL; lead with announcer + effects; no other brands' names; mention "free, no subscription" and the one-time Remove ads
 - [ ] **[v1.0] Screenshots:** 6.9" iPhone (and 13" iPad if iPad stays supported) — announcer first, then voice effects, tones underneath, and the ringtone flow
