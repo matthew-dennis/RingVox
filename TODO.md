@@ -67,14 +67,14 @@
 
 ### Content (can run in parallel with coding)
 
-- [ ] **[v1.0] Sourcing rules (Guideline 5.2):** only public-domain or self-made audio
+- [x] **[v1.0] Sourcing rules (Guideline 5.2):** adopted and written down in `Content/README.md` — only public-domain or self-made audio
   - CC0 (e.g. Freesound's CC0 filter) — prefer reputable uploaders; skip anything that sounds like a movie/TV/game/brand sound
   - US government works (e.g. NASA, NOAA, National Park Service) — check each file's credit for third-party material; no agency logos or implied endorsement
   - Music must be public domain in **both** composition and recording (or record/synthesize your own performance)
   - Self-made tones (synthesized or recorded by you) — you own them outright
   - Not allowed: "free" sites with custom licenses (e.g. Pixabay forbids standalone redistribution), CC BY-NC, recognizable jingles/sound trademarks
-- [ ] **[v1.0] License records:** for every tone, keep the source URL, license proof (screenshot of the CC0 badge or government source page) and download date
-- [ ] **[v1.0] Content pipeline:** write down the steps from source to the tones library (find → check license → edit → normalize → export M4A → record in the license file)
+- [ ] **[v1.0] License records:** fill in `Content/licenses.csv` (pre-filled with the 18 launch tones) and save proof screenshots in `Content/proof/` as each tone is sourced
+- [x] **[v1.0] Content pipeline:** written in `Content/README.md` — find → check license → record in `licenses.csv` → save proof → edit → export M4A → add to the app
 - [ ] **[v1.0] Edit for ringtones:** trim every tone to under 30 seconds, clean start/end, short fades, consistent loudness; tones meant to sit under a voice should leave room for speech; export as M4A (AAC)
 - [ ] **[v1.0] Content volume:** the 18 tones in the tone list, sourced, edited and recorded
 - [ ] **[later] More tones:** add tones occasionally (e.g. seasonal) if usage shows demand
