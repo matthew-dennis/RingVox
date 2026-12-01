@@ -150,12 +150,18 @@ These can stop App Store approval or cut ad revenue.
 ## 5. Create
 
 - [x] **[v1.0] Core test built** (debug-only flask button in the header → `CoreTestView`): phrase → system voice → effect → self-made chime underneath → M4A → share sheet. In the simulator: renders a 2.6s stereo AAC file, the share sheet offers **Use as Ringtone** and **Save to Files**, and Use as Ringtone hands off to Settings
-- [ ] **[v1.0] Core test on a real iPhone:** (1) does the voice sound good enough — download enhanced/premium voices in Settings → Accessibility → Spoken Content → Voices and compare; (2) does Use as Ringtone add it under Settings → Sounds & Haptics → Ringtone and does it ring; (3) how long rendering takes (simulator: ~4s)
-- [ ] **[v1.0] Novelty voices:** iOS includes 15 fun "novelty" English voices (e.g. Zarvox, Whisper, Bad News) — decide whether to offer some as fun announcer voices (check how they sound and render on device first)
+- [x] **[v1.0] Core test on a real iPhone** (2026-12-01, free Personal Team signing):
+  - **Rendering:** works, about 1 second — fast enough to preview on every change in Style
+  - **Use as Ringtone:** works; the ringtone appears in Settings → Sounds & Haptics → Ringtone and plays correctly there
+  - **Effects:** None, Chipmunk and Deep are passable; **Robot sounds like a normal voice with heavy static** — needs a rework (see Voice effects)
+  - **Voice quality:** premium sounds only slightly less robotic than default — no required download step (see Voice quality)
+  - **Keyboard:** covers the Render button in the core test — the Write screen needs Return = Done, drag to dismiss and a Done button above the keyboard
+- [ ] **[v1.0] Ring on a real incoming call:** have someone call the iPhone with the RingVox ringtone set (the Settings preview already plays it correctly)
+- [x] **[v1.0] Novelty voices:** **offer all of them** (decided 2026-12-01 after trying them on the iPhone). They're Apple's built-in character voices (e.g. Zarvox, Trinoids, Whisper, Bad News, Good News, Bells, Cellos) — installed on every iPhone, no download or licensing needed. Detect them at run time (`isNoveltyVoice`) rather than hard-coding names, since Apple can change the set; show them as a "Fun voices" group in the voice picker; locked or free per the unlock plan
 - [ ] **[v1.0] Remove the core test screen** (or keep it debug-only) before release
 - [ ] **[v1.0] Name-announcer ringtones:** type a name and pick a template chip ("{name} is calling", "{name}, pick up!", "Boss alert: {name}"…) or write free text, choose a system voice, optionally place it over a tone (fixed mix: the tone is ducked under the voice automatically), and render it to an M4A on device (`AVSpeechSynthesizer.write`); saved to My Sounds
-- [ ] **[v1.0] Voice quality:** offer Apple's **enhanced/premium** system voices (prompt to download them if missing) — AI-voice competitors can sound better, so test against their samples early; quality must hold up in the preview video
-- [ ] **[v1.0] Voice effects:** apply effects to announcers, recordings and imports — chipmunk/deep (pitch), robot, echo, reverse — with live preview, rendered offline with `AVAudioEngine`; save as a new sound
+- [ ] **[v1.0] Voice quality:** default to the **best-quality installed voice that matches the phone's language and region** (e.g. en-US, not the alphabetically first en-GB voice). Premium is only slightly better than default on device, so **no required download step** — at most an optional hint in the voice picker ("Sounds a bit robotic? Download a more natural voice in Settings"). Compete on phrases, effects, tones and your own voice, not voice realism
+- [ ] **[v1.0] Voice effects:** apply effects to announcers, recordings and imports — chipmunk/deep (pitch), robot, echo, reverse — with live preview, rendered offline with `AVAudioEngine`; save as a new sound. **Rebuild Robot with ring modulation** (multiply the voice by a ~30–60 Hz tone, optionally a short metallic echo) instead of the distortion preset, which only adds static
 - [ ] **[v1.0] Record:** record voice with the microphone (permission prompt with a clear reason), then Trim → the same Style screen (effects, tone underneath)
 - [ ] **[v1.0] Import:** pick DRM-free audio from Files (document picker), copy into the app, then Trim → Style
 - [ ] **[v1.0] Trim & fade editor:** waveform with start/end handles, enforce the 30-second limit, fade in/out, preview, rename
