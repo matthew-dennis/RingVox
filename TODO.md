@@ -105,7 +105,7 @@ These can stop App Store approval or cut ad revenue.
 - [x] **[v1.0] Local folder:** renamed on disk to `~/Developer/github.com/matthew-dennis/RingVox` (reopen the repo in GitKraken from the new path if it still shows the old one)
 - [x] **[v1.0] Claude Code memory:** moved to the new folder path (git workflow, product strategy), with the new locations noted
 - [x] **[v1.0] In-app text:** the header says **RingVox** (the splash, which also showed it, has since been removed)
-- [x] **[v1.0] Type and file names:** `SoundboardGridView` → `SoundGridView`; "soundboard" removed from code comments. `SoundButton` and `AudioControlBar` keep their generic names; grid-only types are removed when Tones and My Sounds replace them (section 12)
+- [x] **[v1.0] Type and file names:** `SoundboardGridView` → `SoundGridView`; "soundboard" removed from code comments. the grid, `SoundButton` and `AudioControlBar` were later removed with the soundboard UI (section 12)
 - [ ] **[v1.0] AdMob:** register the app in AdMob as **RingVox** with the new bundle ID to get the real app ID and ad unit IDs (feeds the Ad IDs item below)
 - [ ] **[v1.0] App Store Connect:** create the app record as **RingVox** with `com.compiledfromsource.RingVox` (same as "Reserve the name" in section 1)
 - [ ] **[later] Old build data:** optionally delete Xcode's old `SoundboardTemplate-…` folder in DerivedData to free space
@@ -133,7 +133,7 @@ These can stop App Store approval or cut ad revenue.
 
 ## 3. Tones library
 
-- [ ] **[v1.0]** Replace `sound_1…sound_32.mp3` + `"Sound \(index)"` with a tones model (`tones.json` or a `Tone` struct): file, display name, group, icon, free/rewarded, source/license reference (remove the hard-coded `numberOfButtons = 32`)
+- [ ] **[v1.0]** Tones model (`tones.json` or a `Tone` struct): file, display name, group, icon, free/rewarded, source/license reference (the old `sound_1…32` placeholders and grid are already removed)
 - [ ] **[v1.0] Tones tab:** a simple grouped list — tap to preview, "Set as ringtone", "Use under a voice" (opens Create with the tone selected); no soundboard features
 - [ ] **[v1.0]** Tone picker in Create's Style step reads from the same library
 - [ ] **[v1.0]** Locked state for rewarded-unlock tones (preview, then "Watch an ad to unlock")
@@ -149,7 +149,7 @@ These can stop App Store approval or cut ad revenue.
 
 ## 5. Create
 
-- [x] **[v1.0] Core test built** (debug-only flask button in the header → `CoreTestView`): phrase → system voice → effect → self-made chime underneath → M4A → share sheet. In the simulator: renders a 2.6s stereo AAC file, the share sheet offers **Use as Ringtone** and **Save to Files**, and Use as Ringtone hands off to Settings
+- [x] **[v1.0] Core test built** (debug-only: flask button in the Create tab's toolbar, or "Open core test" → `CoreTestView`): phrase → system voice → effect → self-made chime underneath → M4A → share sheet. In the simulator: renders a 2.6s stereo AAC file, the share sheet offers **Use as Ringtone** and **Save to Files**, and Use as Ringtone hands off to Settings
 - [x] **[v1.0] Core test on a real iPhone** (2026-12-01, free Personal Team signing):
   - **Rendering:** works, about 1 second — fast enough to preview on every change in Style
   - **Use as Ringtone:** works; the ringtone appears in Settings → Sounds & Haptics → Ringtone and plays correctly there
@@ -267,7 +267,7 @@ These can stop App Store approval or cut ad revenue.
 - [x] **[v1.0]** `BannerAdView`: removed the unused `onAdLoaded` callback
 - [x] **[v1.0]** `AdManager.isAdLoaded` removed with the splash; `AdManager` now only holds ad configuration
 - [ ] **[v1.0]** Remove dead `#available(iOS 14.5, *)` branches in `PrivacyManager`
-- [ ] **[v1.0]** Replace `NavigationView` with `NavigationStack` (Settings, ringtone instructions)
+- [ ] **[v1.0]** Replace `NavigationView` with `NavigationStack` (Settings — the old ringtone instructions screen was removed)
 - [ ] **[v1.0]** Wrap debug `print` calls so they don't ship in release builds
 - [ ] **[later]** Consider Swift 6 language mode (currently `SWIFT_VERSION = 5.0`)
 - [ ] **[v1.0]** Add a README explaining how to add tones, record sources, configure the app and set ad/product IDs
