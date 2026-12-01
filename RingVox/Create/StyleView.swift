@@ -10,6 +10,8 @@ import AVFoundation
 
 struct StyleView: View {
     @Bindable var draft: RingtoneDraft
+    /// Passed on to Set: returns to Write with a fresh draft.
+    var onMakeAnother: () -> Void = {}
 
     @State private var player = PreviewPlayer()
     @State private var rendered: RenderedRingtone?
@@ -58,7 +60,9 @@ struct StyleView: View {
             bottomBar
         }
         .navigationDestination(isPresented: $showSet) {
-            SetPlaceholderView(draft: draft)
+            if let rendered {
+                SetView(draft: draft, rendered: rendered, onMakeAnother: onMakeAnother)
+            }
         }
         .task { requestRender() }
         .onChange(of: draft.effect) { requestRender() }
@@ -99,12 +103,8 @@ struct StyleView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(player.isPlaying ? "Stop" : "Play")
 
-                TimelineView(.animation(paused: !player.isPlaying)) { _ in
-                    WaveformView(peaks: peaks,
-                                 progress: player.isPlaying ? player.progress : 1,
-                                 color: effectColor)
-                }
-                .frame(height: 44)
+                PlaybackWaveform(peaks: peaks, player: player, color: effectColor)
+                    .frame(height: 44)
                 .opacity(isRendering ? 0.4 : 1)
                 .accessibilityHidden(true)
             }
@@ -218,6 +218,25 @@ struct WaveformView: View {
     }
 }
 
+/// A waveform that fills in with `color` while `player` plays. The animation
+/// timer runs only during playback; a paused timer wouldn't redraw when new
+/// peaks arrive.
+struct PlaybackWaveform: View {
+    let peaks: [Float]
+    let player: PreviewPlayer
+    let color: Color
+
+    var body: some View {
+        if player.isPlaying {
+            TimelineView(.animation) { _ in
+                WaveformView(peaks: peaks, progress: player.progress, color: color)
+            }
+        } else {
+            WaveformView(peaks: peaks, progress: 1, color: color)
+        }
+    }
+}
+
 /// Reads an audio file and reduces it to a few loudness peaks for drawing.
 nonisolated enum WaveformSampler {
     static func peaks(of url: URL, count: Int) -> [Float] {
@@ -242,21 +261,6 @@ nonisolated enum WaveformSampler {
         }
         let loudest = peaks.max() ?? 0
         return loudest > 0 ? peaks.map { $0 / loudest } : peaks
-    }
-}
-
-// MARK: - Set (next step, not built yet)
-
-struct SetPlaceholderView: View {
-    let draft: RingtoneDraft
-
-    var body: some View {
-        ContentUnavailableView {
-            Label("Save it", systemImage: "bell.badge")
-        } description: {
-            Text("“\(draft.phrase)” · \(draft.effect.rawValue)\n\nSaving to My Sounds and Set as ringtone come next.")
-        }
-        .navigationTitle("Set")
     }
 }
 

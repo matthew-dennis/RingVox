@@ -72,7 +72,11 @@ struct WriteView: View {
             }
         }
         .navigationDestination(isPresented: $showStyle) {
-            StyleView(draft: draft)
+            StyleView(draft: draft) {
+                // Make another: back to Write with a fresh draft (voice kept)
+                showStyle = false
+                draft.resetForNextRingtone()
+            }
         }
         .onAppear {
             if draft.voiceID == nil {

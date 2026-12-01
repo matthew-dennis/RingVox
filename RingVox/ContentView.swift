@@ -100,17 +100,13 @@ struct TonesTab: View {
 struct MySoundsTab: View {
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(
-                "No sounds yet",
-                systemImage: "music.note.list",
-                description: Text("Ringtones you make will appear here.")
-            )
-            .navigationTitle("My Sounds")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SettingsButton()
+            MySoundsView()
+                .navigationTitle("My Sounds")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SettingsButton()
+                    }
                 }
-            }
         }
     }
 }

@@ -51,4 +51,23 @@ final class RingtoneDraft {
     var voice: AVSpeechSynthesisVoice? {
         voiceID.flatMap(AVSpeechSynthesisVoice.init(identifier:))
     }
+
+    /// What was last saved to My Sounds, so going back and forward without
+    /// changes doesn't save a duplicate.
+    var savedSignature: String?
+
+    /// Identifies the current choices (phrase, voice, effect, tone).
+    var signature: String {
+        "\(phrase)|\(voiceID ?? "")|\(effect.rawValue)|\(includeTone)"
+    }
+
+    /// Clears the draft for the next ringtone, keeping the chosen voice.
+    func resetForNextRingtone() {
+        name = ""
+        template = PhraseTemplate.all.first
+        customText = ""
+        effect = .none
+        includeTone = true
+        savedSignature = nil
+    }
 }
