@@ -72,7 +72,7 @@ struct WriteView: View {
             }
         }
         .navigationDestination(isPresented: $showStyle) {
-            StylePlaceholderView(draft: draft)
+            StyleView(draft: draft)
         }
         .onAppear {
             if draft.voiceID == nil {
@@ -274,27 +274,15 @@ struct VoicePickerView: View {
     }
 }
 
-// MARK: - Style (next step, not built yet)
-
-struct StylePlaceholderView: View {
-    let draft: RingtoneDraft
-
-    var body: some View {
-        ContentUnavailableView {
-            Label("Style it", systemImage: "wand.and.stars")
-        } description: {
-            Text("“\(draft.phrase)”\(draft.voice.map { " · \($0.name)" } ?? "")\n\nEffects and a tone underneath come next.")
-        }
-        .navigationTitle("Style")
-    }
-}
-
 // MARK: - Chips
 
-/// A selectable pill, filled with the accent color when selected.
+/// A selectable pill, filled with the accent color (or its own color, e.g. an
+/// effect's) when selected.
 struct Chip: View {
     let title: String
     var systemImage: String?
+    /// Fill when selected and icon color otherwise; the accent color if nil.
+    var color: Color?
     let isSelected: Bool
     let action: () -> Void
 
@@ -303,6 +291,7 @@ struct Chip: View {
             HStack(spacing: 4) {
                 if let systemImage {
                     Image(systemName: systemImage)
+                        .foregroundStyle(isSelected ? Color("AccentForeground") : (color ?? Color.primary))
                 }
                 Text(title)
                     .lineLimit(1)
@@ -312,11 +301,16 @@ struct Chip: View {
             .padding(.vertical, 7)
             .foregroundStyle(isSelected ? Color("AccentForeground") : Color.primary)
             .background {
-                Capsule().fill(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiarySystemFill)))
+                Capsule().fill(isSelected ? fill : AnyShapeStyle(Color(.tertiarySystemFill)))
             }
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var fill: AnyShapeStyle {
+        if let color { return AnyShapeStyle(color) }
+        return AnyShapeStyle(.tint)
     }
 }
 

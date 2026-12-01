@@ -30,6 +30,12 @@ final class PreviewPlayer: NSObject, AVAudioPlayerDelegate {
         isPlaying = true
     }
 
+    /// How far through the current preview, 0…1 (read it from a TimelineView).
+    var progress: Double {
+        guard let player, player.duration > 0 else { return 0 }
+        return min(player.currentTime / player.duration, 1)
+    }
+
     func stop() {
         player?.stop()
         player = nil

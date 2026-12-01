@@ -14,8 +14,25 @@ enum VoiceEffect: String, CaseIterable, Identifiable {
     case robot = "Robot"
     case chipmunk = "Chipmunk"
     case deep = "Deep"
+    case echo = "Echo"
+    case reverse = "Reverse"
 
     var id: String { rawValue }
+
+    /// SF Symbol shown on the effect's chip.
+    var systemImage: String {
+        switch self {
+        case .none: return "waveform"
+        case .robot: return "cpu"
+        case .chipmunk: return "hare"
+        case .deep: return "tortoise"
+        case .echo: return "dot.radiowaves.right"
+        case .reverse: return "backward"
+        }
+    }
+
+    /// Asset-catalog color for the effect (light and dark shades; see TODO → Look).
+    var colorName: String { "Effect\(rawValue)" }
 }
 
 /// A rendered ringtone file and facts about it.
@@ -124,15 +141,22 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
                             robot: RobotSettings,
                             to url: URL) throws -> Double {
         let speechFormat = speech.format
-        let voiceDuration = Double(speech.frameLength) / speechFormat.sampleRate
+
+        // Robot, Echo and Reverse are processed directly on the samples; the
+        // pitch effects run as audio units in the engine below.
+        let voice: AVAudioPCMBuffer
+        switch effect {
+        case .robot: voice = VoiceDSP.robot(speech, settings: robot) ?? speech
+        case .echo: voice = VoiceDSP.echo(speech) ?? speech
+        case .reverse: voice = VoiceDSP.reverse(speech) ?? speech
+        case .none, .chipmunk, .deep: voice = speech
+        }
+
+        let voiceDuration = Double(voice.frameLength) / speechFormat.sampleRate
         guard leadIn + voiceDuration < maxDuration else {
             throw AnnouncerRenderError.tooLong(leadIn + voiceDuration)
         }
         let totalDuration = min(leadIn + voiceDuration + tail, maxDuration)
-
-        // Robot is processed directly on the samples (ring modulation); the
-        // pitch effects run as audio units in the engine below.
-        let voice = effect == .robot ? (VoiceDSP.robot(speech, settings: robot) ?? speech) : speech
 
         let engine = AVAudioEngine()
 
@@ -141,7 +165,7 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
         engine.attach(voicePlayer)
         var lastNode: AVAudioNode = voicePlayer
         switch effect {
-        case .none, .robot:
+        case .none, .robot, .echo, .reverse:
             break
         case .chipmunk, .deep:
             let timePitch = AVAudioUnitTimePitch()
@@ -357,6 +381,55 @@ nonisolated enum VoiceDSP {
         if outputPeak > 0, inputPeak > 0 {
             let gain = inputPeak / outputPeak
             for i in 0..<frames { destination[i] *= gain }
+        }
+        return output
+    }
+}
+
+extension VoiceDSP {
+    /// Repeating echo, as if calling across a canyon. The buffer grows by
+    /// `tail` seconds so the echoes can ring out.
+    static func echo(_ input: AVAudioPCMBuffer,
+                     delay: Double = 0.28,
+                     feedback: Float = 0.42,
+                     tail: Double = 1.2) -> AVAudioPCMBuffer? {
+        let inputFrames = Int(input.frameLength)
+        let sampleRate = input.format.sampleRate
+        let totalFrames = inputFrames + Int(tail * sampleRate)
+        guard inputFrames > 0,
+              let source = input.floatChannelData?[0],
+              let output = AVAudioPCMBuffer(pcmFormat: input.format, frameCapacity: AVAudioFrameCount(totalFrames)),
+              let destination = output.floatChannelData?[0] else { return nil }
+        output.frameLength = AVAudioFrameCount(totalFrames)
+
+        let delayFrames = max(1, Int(delay * sampleRate))
+        var inputPeak: Float = 0
+        var outputPeak: Float = 0
+        for i in 0..<totalFrames {
+            let x = i < inputFrames ? source[i] : 0
+            inputPeak = max(inputPeak, abs(x))
+            let repeatEcho = i >= delayFrames ? destination[i - delayFrames] * feedback : 0
+            let y = x + repeatEcho
+            destination[i] = y
+            outputPeak = max(outputPeak, abs(y))
+        }
+        if outputPeak > inputPeak, outputPeak > 0 {
+            let gain = inputPeak / outputPeak
+            for i in 0..<totalFrames { destination[i] *= gain }
+        }
+        return output
+    }
+
+    /// The speech played backwards.
+    static func reverse(_ input: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        let frames = Int(input.frameLength)
+        guard frames > 0,
+              let source = input.floatChannelData?[0],
+              let output = AVAudioPCMBuffer(pcmFormat: input.format, frameCapacity: input.frameLength),
+              let destination = output.floatChannelData?[0] else { return nil }
+        output.frameLength = input.frameLength
+        for i in 0..<frames {
+            destination[i] = source[frames - 1 - i]
         }
         return output
     }
