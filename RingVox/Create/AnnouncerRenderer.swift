@@ -293,17 +293,18 @@ nonisolated private final class SpeechCollector: @unchecked Sendable {
 // MARK: - Voice effects on samples
 
 /// Settings for the Robot effect (tunable from the debug core test).
+/// Defaults were tuned by ear on an iPhone (2026-12-01).
 nonisolated struct RobotSettings: Equatable, Sendable {
     /// Ring-modulation "hum" frequency in Hz (lower = more classic sci-fi robot).
-    var carrier: Double = 35
+    var carrier: Double = 60
     /// How square (buzzy) the hum is: 0 = smooth sine, 1 = harsh square.
-    var buzz: Double = 0.35
+    var buzz: Double = 0
     /// Metallic resonance strength, 0…0.85.
-    var resonance: Float = 0.6
+    var resonance: Float = 0.7
     /// Resonance delay in milliseconds (shorter = tinnier).
-    var delayMs: Double = 5
+    var delayMs: Double = 10
     /// Digital crunch, 0…1 (fewer bits and a lower sample rate).
-    var crunch: Double = 0.15
+    var crunch: Double = 0.4
 
     static let standard = RobotSettings()
 }
