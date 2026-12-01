@@ -45,7 +45,12 @@
 - [ ] **[v1.0] Trademark search:** search the USPTO trademark database for "RINGVOX" and close spellings (RingVoice, Ring Vox) in software (class 9/42) and telecom (class 38); note Amazon's "RING" marks — if anything conflicts, fall back to VoxRing or Tonebot
 - [ ] **[v1.0] Reserve the name:** create the app record in App Store Connect (needs the developer account and the final bundle ID) to claim "RingVox"
 - [ ] **[v1.0] Domain & handles:** register a matching domain (for the support page and privacy policy) and social handles (TikTok, Instagram, YouTube) for demo videos
-- [ ] **[v1.0] Look:** app icon, accent color and visual style for RingVox (no other brands' names, logos or characters)
+- [ ] **[v1.0] Look:** app icon and visual style for RingVox (no other brands' names, logos or characters). **Colors decided (2026-12-01)** — remaining: an icon in coral to match
+  - **Brand accent: coral** — light `#D2441F`, dark `#FF6E4D`. Used for primary buttons, the selected tab, links, the cursor and the waveform. White text on it in light mode (~4.6:1), near-black in dark mode. (The brighter `#E8502E` is only ~3.7:1 on white — too light for text)
+  - **Effect colors** (light / dark): None gray `#6E6E73` / `#AEAEB2`, Robot teal `#0F7F7A` / `#3FD1C2`, Chipmunk amber `#9A6A00` / `#FFC53D`, Deep violet `#6A4BD6` / `#A894FF`, Echo sky blue `#1C6FBF` / `#5AB0FF`, Reverse magenta `#B42A86` / `#FF6FC8`. All light shades ≥4.5:1 on white; selected chips fill with the effect color (white text in light mode, black in dark)
+  - **System colors:** Apple's own green (success), orange (warning) and red (**delete only**, always with the word "Delete" and a confirmation, since it's close to coral); gray lock icon for locked items — no extra "premium" color
+  - **Neutrals:** iOS system backgrounds, grays and text colors
+  - **Rules:** coral means "your next action" and appears nowhere else; effect colors only color effect chips and a styled sound's waveform; keep effect colors away from coral's family (no oranges, reds or salmon); always pair a color with an icon and a name (color-blind users)
 - [x] **[v1.0] Screen structure:** **three tabs:** **Create** (announcer, effects, record/import; the app opens here), **Tones** (the tones library: preview, use under a voice, set as ringtone) and **My Sounds** (the user's creations)
 - [x] **[v1.0] Creation flow design:** **finalized** — three screens, defaults preselected so typing a name and tapping Preview works immediately; one primary button per screen
   - **Write:** a **name field** ("Mom") plus **template chips** — e.g. "{name} is calling", "{name}, pick up!", "Boss alert: {name}" — with free text still available; voice picker (free voices first, locked ones marked); Preview. Below: "or use your own voice" → **Record** / **Import**
@@ -191,7 +196,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0] Tab bar & navigation:** Create / Tones / My Sounds with `NavigationStack` and native large titles; settings in the toolbar — skeleton done (placeholder screens, gear opens Settings); fills in as each screen is built
 - [ ] **[v1.0] Create screens:** build the Write → Style → Set screens from the mockup; one primary button per screen
 - [ ] **[v1.0] Lists:** Tones and My Sounds as clean grouped lists with play and "Set as ringtone" actions (replaces the soundboard grid)
-- [ ] **[v1.0] Accent color:** define a brand color in `AccentColor` and use it instead of system blue
+- [ ] **[v1.0] Accent color:** set `AccentColor` to coral with Any/Dark appearances (`#D2441F` / `#FF6E4D`, see Look in section 1) and add the effect colors to the asset catalog; check every screen uses them instead of system blue
 - [ ] **[v1.0] Dark mode & contrast:** check every screen in dark mode; text at ≥4.5:1 contrast
 - [x] **[v1.0] Remove the splash screen:** removed (`SplashScreenView` deleted); the main screen shows as soon as the app starts, and the banner loads into its reserved space
 - [x] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls — one shared adaptive banner below the tab bar, with a divider and a 10pt gap (see Ad placement in section 2)
