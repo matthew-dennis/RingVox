@@ -101,13 +101,15 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
                 voice: AVSpeechSynthesisVoice,
                 effect: VoiceEffect,
                 includeTone: Bool,
-                robot: RobotSettings = .standard) async throws -> RenderedRingtone {
+                robot: RobotSettings = .standard,
+                chipmunkSpeed: Double = VoiceDSP.chipmunkSpeed) async throws -> RenderedRingtone {
         let phrase = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !phrase.isEmpty else { throw AnnouncerRenderError.emptyText }
 
         let speech = try await synthesize(phrase, voice: voice)
         let url = Self.outputURL(for: phrase)
-        let duration = try Self.mix(speech: speech, effect: effect, includeTone: includeTone, robot: robot, to: url)
+        let duration = try Self.mix(speech: speech, effect: effect, includeTone: includeTone,
+                                    robot: robot, chipmunkSpeed: chipmunkSpeed, to: url)
         let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
         return RenderedRingtone(url: url, duration: duration, fileSize: size, voiceName: voice.name)
     }
@@ -139,17 +141,19 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
                             effect: VoiceEffect,
                             includeTone: Bool,
                             robot: RobotSettings,
+                            chipmunkSpeed: Double,
                             to url: URL) throws -> Double {
         let speechFormat = speech.format
 
-        // Robot, Echo and Reverse are processed directly on the samples; the
-        // pitch effects run as audio units in the engine below.
+        // Robot, Chipmunk, Echo and Reverse are processed directly on the
+        // samples; Deep runs as a pitch-shift audio unit in the engine below.
         let voice: AVAudioPCMBuffer
         switch effect {
         case .robot: voice = VoiceDSP.robot(speech, settings: robot) ?? speech
+        case .chipmunk: voice = VoiceDSP.speedUp(speech, by: chipmunkSpeed) ?? speech
         case .echo: voice = VoiceDSP.echo(speech) ?? speech
         case .reverse: voice = VoiceDSP.reverse(speech) ?? speech
-        case .none, .chipmunk, .deep: voice = speech
+        case .none, .deep: voice = speech
         }
 
         let voiceDuration = Double(voice.frameLength) / speechFormat.sampleRate
@@ -165,11 +169,11 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
         engine.attach(voicePlayer)
         var lastNode: AVAudioNode = voicePlayer
         switch effect {
-        case .none, .robot, .echo, .reverse:
+        case .none, .robot, .chipmunk, .echo, .reverse:
             break
-        case .chipmunk, .deep:
+        case .deep:
             let timePitch = AVAudioUnitTimePitch()
-            timePitch.pitch = effect == .chipmunk ? 800 : -550
+            timePitch.pitch = -550
             engine.attach(timePitch)
             engine.connect(lastNode, to: timePitch, format: speechFormat)
             lastNode = timePitch
@@ -387,6 +391,31 @@ nonisolated enum VoiceDSP {
 }
 
 extension VoiceDSP {
+    /// Chipmunk playback speed (1.8 ≈ 10 semitones higher, 45% shorter).
+    static let chipmunkSpeed: Double = 1.8
+
+    /// Plays the voice faster, which raises pitch and speed together like a
+    /// sped-up tape: the classic cartoon chipmunk. Sounds more natural than a
+    /// pitch shift, which smears the voice.
+    static func speedUp(_ input: AVAudioPCMBuffer, by speed: Double) -> AVAudioPCMBuffer? {
+        let inputFrames = Int(input.frameLength)
+        let rate = max(speed, 1.0)
+        let outputFrames = Int(Double(inputFrames) / rate)
+        guard inputFrames > 1, outputFrames > 0,
+              let source = input.floatChannelData?[0],
+              let output = AVAudioPCMBuffer(pcmFormat: input.format, frameCapacity: AVAudioFrameCount(outputFrames)),
+              let destination = output.floatChannelData?[0] else { return nil }
+        output.frameLength = AVAudioFrameCount(outputFrames)
+        for j in 0..<outputFrames {
+            // Linear interpolation between neighbouring input samples
+            let position = Double(j) * rate
+            let index = min(Int(position), inputFrames - 2)
+            let fraction = Float(position - Double(index))
+            destination[j] = source[index] * (1 - fraction) + source[index + 1] * fraction
+        }
+        return output
+    }
+
     /// Repeating echo, as if calling across a canyon. The buffer grows by
     /// `tail` seconds so the echoes can ring out.
     static func echo(_ input: AVAudioPCMBuffer,

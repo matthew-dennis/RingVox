@@ -19,6 +19,7 @@ struct CoreTestView: View {
     @State private var effect: VoiceEffect = .robot
     @State private var includeTone = true
     @State private var robot = RobotSettings.standard
+    @State private var chipmunkSpeed = VoiceDSP.chipmunkSpeed
 
     @State private var result: RenderedRingtone?
     @State private var isRendering = false
@@ -61,6 +62,18 @@ struct CoreTestView: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Chime underneath", isOn: $includeTone)
+                }
+
+                if effect == .chipmunk {
+                    Section {
+                        tuningSlider("Speed", value: $chipmunkSpeed, range: 1.2...2.5, step: 0.05,
+                                     label: String(format: "%.2f×", chipmunkSpeed))
+                        Button("Reset to default") { chipmunkSpeed = VoiceDSP.chipmunkSpeed }
+                    } header: {
+                        Text("Chipmunk tuning")
+                    } footer: {
+                        Text("Higher is squeakier and faster. 1.5× ≈ 7 semitones up, 2× = one octave. Render after each change, then send me the number you like.")
+                    }
                 }
 
                 if effect == .robot {
@@ -159,7 +172,8 @@ struct CoreTestView: View {
         do {
             let rendered = try await renderer.render(text: phrase, voice: voice,
                                                      effect: effect, includeTone: includeTone,
-                                                     robot: robot)
+                                                     robot: robot,
+                                                     chipmunkSpeed: chipmunkSpeed)
             result = rendered
             play(rendered.url)
         } catch {
