@@ -83,13 +83,14 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
     func render(text: String,
                 voice: AVSpeechSynthesisVoice,
                 effect: VoiceEffect,
-                includeTone: Bool) async throws -> RenderedRingtone {
+                includeTone: Bool,
+                robot: RobotSettings = .standard) async throws -> RenderedRingtone {
         let phrase = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !phrase.isEmpty else { throw AnnouncerRenderError.emptyText }
 
         let speech = try await synthesize(phrase, voice: voice)
         let url = Self.outputURL(for: phrase)
-        let duration = try Self.mix(speech: speech, effect: effect, includeTone: includeTone, to: url)
+        let duration = try Self.mix(speech: speech, effect: effect, includeTone: includeTone, robot: robot, to: url)
         let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
         return RenderedRingtone(url: url, duration: duration, fileSize: size, voiceName: voice.name)
     }
@@ -120,6 +121,7 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
     private static func mix(speech: AVAudioPCMBuffer,
                             effect: VoiceEffect,
                             includeTone: Bool,
+                            robot: RobotSettings,
                             to url: URL) throws -> Double {
         let speechFormat = speech.format
         let voiceDuration = Double(speech.frameLength) / speechFormat.sampleRate
@@ -130,7 +132,7 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
 
         // Robot is processed directly on the samples (ring modulation); the
         // pitch effects run as audio units in the engine below.
-        let voice = effect == .robot ? (VoiceDSP.robot(speech) ?? speech) : speech
+        let voice = effect == .robot ? (VoiceDSP.robot(speech, settings: robot) ?? speech) : speech
 
         let engine = AVAudioEngine()
 
@@ -290,15 +292,30 @@ nonisolated private final class SpeechCollector: @unchecked Sendable {
 
 // MARK: - Voice effects on samples
 
+/// Settings for the Robot effect (tunable from the debug core test).
+nonisolated struct RobotSettings: Equatable, Sendable {
+    /// Ring-modulation "hum" frequency in Hz (lower = more classic sci-fi robot).
+    var carrier: Double = 35
+    /// How square (buzzy) the hum is: 0 = smooth sine, 1 = harsh square.
+    var buzz: Double = 0.35
+    /// Metallic resonance strength, 0…0.85.
+    var resonance: Float = 0.6
+    /// Resonance delay in milliseconds (shorter = tinnier).
+    var delayMs: Double = 5
+    /// Digital crunch, 0…1 (fewer bits and a lower sample rate).
+    var crunch: Double = 0.15
+
+    static let standard = RobotSettings()
+}
+
 /// Effects applied directly to the mono float speech buffer.
 nonisolated enum VoiceDSP {
     /// Classic sci-fi robot: ring modulation (the voice multiplied by a low
-    /// sine "hum") gives the buzzy, metallic tone; a short feedback delay adds
-    /// a tinny resonance, as if speaking through a metal tube.
+    /// "hum") gives the buzzy, metallic tone; a short feedback delay adds a
+    /// tinny resonance, as if speaking through a metal tube; optional digital
+    /// crunch makes it sound more electronic.
     static func robot(_ input: AVAudioPCMBuffer,
-                      carrierFrequency: Double = 50,
-                      resonanceDelay: Double = 0.006,
-                      resonanceFeedback: Float = 0.45) -> AVAudioPCMBuffer? {
+                      settings: RobotSettings = .standard) -> AVAudioPCMBuffer? {
         let frames = Int(input.frameLength)
         let sampleRate = input.format.sampleRate
         guard frames > 0,
@@ -307,16 +324,29 @@ nonisolated enum VoiceDSP {
               let destination = output.floatChannelData?[0] else { return nil }
         output.frameLength = input.frameLength
 
-        let delayFrames = max(1, Int(resonanceDelay * sampleRate))
-        let phaseStep = 2 * Double.pi * carrierFrequency / sampleRate
+        let delayFrames = max(1, Int(settings.delayMs / 1000 * sampleRate))
+        let phaseStep = 2 * Double.pi * settings.carrier / sampleRate
+        let buzz = min(max(settings.buzz, 0), 1)
+        let feedback = min(max(settings.resonance, 0), 0.85)
+        let crunch = min(max(settings.crunch, 0), 1)
+        // Crunch: quantize to fewer levels and hold each sample for a few frames
+        let levels = Float(pow(2.0, 16.0 - crunch * 11.0))
+        let holdFrames = 1 + Int(crunch * 5)
+        var held: Float = 0
         var inputPeak: Float = 0
         var outputPeak: Float = 0
 
         for i in 0..<frames {
-            let x = source[i]
+            var x = source[i]
             inputPeak = max(inputPeak, abs(x))
-            let modulated = x * Float(sin(phaseStep * Double(i)))
-            let echo = i >= delayFrames ? destination[i - delayFrames] * resonanceFeedback : 0
+            if crunch > 0 {
+                if i % holdFrames == 0 { held = (x * levels).rounded() / levels }
+                x = held
+            }
+            let sine = sin(phaseStep * Double(i))
+            let carrier = Float((1 - buzz) * sine + buzz * (sine >= 0 ? 1 : -1))
+            let modulated = x * carrier
+            let echo = i >= delayFrames ? destination[i - delayFrames] * feedback : 0
             let y = modulated + echo
             destination[i] = y
             outputPeak = max(outputPeak, abs(y))

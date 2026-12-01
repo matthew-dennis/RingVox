@@ -18,6 +18,7 @@ struct CoreTestView: View {
     @State private var voiceID = ""
     @State private var effect: VoiceEffect = .robot
     @State private var includeTone = true
+    @State private var robot = RobotSettings.standard
 
     @State private var result: RenderedRingtone?
     @State private var isRendering = false
@@ -60,6 +61,29 @@ struct CoreTestView: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Chime underneath", isOn: $includeTone)
+                }
+
+                if effect == .robot {
+                    Section {
+                        tuningSlider("Hum", value: $robot.carrier, range: 15...120, step: 1,
+                                     label: "\(Int(robot.carrier)) Hz")
+                        tuningSlider("Buzz", value: $robot.buzz, range: 0...1, step: 0.05,
+                                     label: String(format: "%.2f", robot.buzz))
+                        tuningSlider("Metal", value: Binding(
+                                        get: { Double(robot.resonance) },
+                                        set: { robot.resonance = Float($0) }),
+                                     range: 0...0.85, step: 0.05,
+                                     label: String(format: "%.2f", robot.resonance))
+                        tuningSlider("Tinny", value: $robot.delayMs, range: 1...15, step: 0.5,
+                                     label: String(format: "%.1f ms", robot.delayMs))
+                        tuningSlider("Crunch", value: $robot.crunch, range: 0...1, step: 0.05,
+                                     label: String(format: "%.2f", robot.crunch))
+                        Button("Reset to default") { robot = .standard }
+                    } header: {
+                        Text("Robot tuning")
+                    } footer: {
+                        Text("Hum: lower is more classic sci-fi. Buzz: smooth to harsh. Metal: tube-like ring. Tinny: shorter is tinnier. Crunch: more digital. Render after each change, then send me the numbers you like.")
+                    }
                 }
 
                 Section {
@@ -134,7 +158,8 @@ struct CoreTestView: View {
         defer { isRendering = false }
         do {
             let rendered = try await renderer.render(text: phrase, voice: voice,
-                                                     effect: effect, includeTone: includeTone)
+                                                     effect: effect, includeTone: includeTone,
+                                                     robot: robot)
             result = rendered
             play(rendered.url)
         } catch {
@@ -150,6 +175,20 @@ struct CoreTestView: View {
             player?.play()
         } catch {
             errorMessage = "Couldn't play the file: \(error.localizedDescription)"
+        }
+    }
+
+    private func tuningSlider(_ title: String, value: Binding<Double>,
+                              range: ClosedRange<Double>, step: Double, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(label)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            Slider(value: value, in: range, step: step)
         }
     }
 
