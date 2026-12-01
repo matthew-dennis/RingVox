@@ -15,7 +15,8 @@
 2. **Create + ringtones first** (sections 4–5) — the differentiator; test early on a real iPhone
 3. Tones library, rewarded ads and Remove ads (sections 3, 6, 7)
 4. Visual refresh, onboarding and polish (sections 9–10)
-5. Release blockers and submission (sections 2, 11)
+5. Code cleanup (section 12) — **last**, once the features are built, so nothing is cleaned up twice
+6. Release blockers and submission (sections 2, 11)
 - Tone sourcing (section 1) and launch marketing prep can run alongside the coding at any time
 
 **Git workflow**
@@ -243,6 +244,9 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.1] Product page optimization:** test screenshots/icon variants in App Store Connect
 
 ## 12. Code cleanup
+
+*Do this section last, after the features are built (see Build order).*
+
 
 - [x] **[v1.0]** Remove soundboard-only code that the new design doesn't use: grid, tiles, now-playing bar, header, old instructions and placeholder sounds removed. `SoundManager` still has repeat mode — trim it when previews are built
 - [ ] **[v1.0]** `SoundFileManager`: save and share both copy to the same temp filename — use unique temp names
