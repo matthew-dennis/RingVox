@@ -11,15 +11,13 @@ import GoogleMobileAds
 /// `width` and reserves exactly that height. The parent measures the width
 /// (an empty view can't reliably measure itself).
 ///
-/// A divider and a non-tappable gap separate the ad from the tab bar above it,
-/// so a thumb reaching for a tab doesn't hit the ad (AdMob's accidental-click
-/// guidance: keep banners clear of navigation and menu bars).
+/// A divider marks a clear, non-tappable border between the ad and the tab bar
+/// above it (AdMob's accidental-click guidance: keep banners clear of navigation
+/// and menu bars). The iOS 26 floating tab bar already leaves its own margin
+/// above the divider, so no extra gap is added.
 struct AdaptiveBanner: View {
     /// Available width, measured by the parent. Nothing is shown until it's known.
     let width: CGFloat
-
-    /// Empty space between the divider and the ad.
-    private static let gap: CGFloat = 10
 
     var body: some View {
         if width > 0 {
@@ -30,7 +28,6 @@ struct AdaptiveBanner: View {
                 // screen (e.g. a 728pt creative), which would otherwise stretch the layout
                 BannerAdView(adUnitID: AdManager.shared.adUnitID, adSize: adSize)
                     .frame(width: width, height: adSize.size.height)
-                    .padding(.top, Self.gap)
             }
             .accessibilityElement(children: .contain)
         }
