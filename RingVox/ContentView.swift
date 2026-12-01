@@ -30,6 +30,9 @@ struct ContentView: View {
             // One banner for the whole app, so only one ad loads at a time
             AdaptiveBanner(width: bannerWidth)
         }
+        // The keyboard covers the tab bar and banner (as in other apps) instead
+        // of pushing them up; each screen still scrolls its own fields into view.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
@@ -48,37 +51,28 @@ struct CreateTab: View {
 
     var body: some View {
         NavigationStack {
-            ContentUnavailableView {
-                Label("Make a ringtone", systemImage: "waveform")
-            } description: {
-                Text("Type a name, pick a voice and an effect, and set it as your ringtone. This screen is coming next.")
-            } actions: {
-                #if DEBUG
-                Button("Open core test") { showCoreTest = true }
-                    .buttonStyle(.bordered)
-                #endif
-            }
-            .navigationTitle("Create")
-            .toolbar {
-                #if DEBUG
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showCoreTest = true
-                    } label: {
-                        Image(systemName: "flask")
+            WriteView()
+                .navigationTitle("Create")
+                .toolbar {
+                    #if DEBUG
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showCoreTest = true
+                        } label: {
+                            Image(systemName: "flask")
+                        }
+                        .accessibilityLabel("Core test")
                     }
-                    .accessibilityLabel("Core test")
+                    #endif
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SettingsButton()
+                    }
+                }
+                #if DEBUG
+                .sheet(isPresented: $showCoreTest) {
+                    CoreTestView()
                 }
                 #endif
-                ToolbarItem(placement: .topBarTrailing) {
-                    SettingsButton()
-                }
-            }
-            #if DEBUG
-            .sheet(isPresented: $showCoreTest) {
-                CoreTestView()
-            }
-            #endif
         }
     }
 }

@@ -1,0 +1,371 @@
+//
+//  WriteView.swift
+//  RingVox
+//
+//  Create, step 1 of 3: who's calling, what it says and which voice says it.
+//  Defaults are preselected, so typing a name and tapping Preview works at once.
+
+import SwiftUI
+import AVFoundation
+
+struct WriteView: View {
+    @State private var draft = RingtoneDraft()
+    @State private var renderer = AnnouncerRenderer()
+    @State private var player = PreviewPlayer()
+    @State private var isRendering = false
+    @State private var hint: String?
+    @State private var showStyle = false
+    @FocusState private var focusedField: Field?
+
+    private enum Field { case name, custom }
+
+    var body: some View {
+        Form {
+            Section("Who's calling?") {
+                TextField("Mom", text: $draft.name)
+                    .font(.title3)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($focusedField, equals: .name)
+            }
+
+            Section("What should it say?") {
+                ChipFlow(spacing: 8) {
+                    ForEach(PhraseTemplate.all) { template in
+                        Chip(title: template.phrase(for: chipName),
+                             isSelected: draft.template == template) {
+                            draft.template = template
+                        }
+                    }
+                    Chip(title: "Write your own", systemImage: "pencil",
+                         isSelected: draft.template == nil) {
+                        draft.template = nil
+                        focusedField = .custom
+                    }
+                }
+                .padding(.vertical, 6)
+
+                if draft.template == nil {
+                    TextField("Pick up, it's your favorite person!", text: $draft.customText)
+                        .submitLabel(.done)
+                        .focused($focusedField, equals: .custom)
+                }
+            }
+
+            Section("Voice") {
+                NavigationLink {
+                    VoicePickerView(selection: $draft.voiceID, samplePhrase: draft.phrase)
+                } label: {
+                    LabeledContent("Voice", value: voiceSummary)
+                }
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaBar(edge: .bottom) {
+            bottomBar
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { focusedField = nil }
+            }
+        }
+        .navigationDestination(isPresented: $showStyle) {
+            StylePlaceholderView(draft: draft)
+        }
+        .onAppear {
+            if draft.voiceID == nil {
+                draft.voiceID = VoiceLibrary.defaultVoice()?.identifier
+            }
+        }
+        .onDisappear { player.stop() }
+        .onChange(of: draft.name) { _, newValue in
+            hint = nil
+            if newValue.count > RingtoneDraft.maxNameLength {
+                draft.name = String(newValue.prefix(RingtoneDraft.maxNameLength))
+            }
+        }
+        .onChange(of: draft.customText) { hint = nil }
+        .onChange(of: draft.template) { hint = nil }
+    }
+
+    /// Preview (secondary) and Next (the one primary action), always visible.
+    private var bottomBar: some View {
+        VStack(spacing: 8) {
+            if let hint {
+                Label(hint, systemImage: "exclamationmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
+            HStack(spacing: 12) {
+                Button {
+                    Task { await togglePreview() }
+                } label: {
+                    HStack(spacing: 6) {
+                        if isRendering {
+                            ProgressView()
+                        } else {
+                            Image(systemName: player.isPlaying ? "stop.fill" : "play.fill")
+                        }
+                        Text(player.isPlaying ? "Stop" : "Preview")
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .disabled(isRendering)
+
+                Button {
+                    goToStyle()
+                } label: {
+                    Text("Next: style it")
+                        .font(.headline)
+                        .foregroundStyle(Color("AccentForeground"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+
+    /// The name shown inside the template chips.
+    private var chipName: String {
+        draft.trimmedName.isEmpty ? "Mom" : draft.trimmedName
+    }
+
+    private var voiceSummary: String {
+        guard let voice = draft.voice else { return "Choose" }
+        if let quality = VoiceLibrary.qualityLabel(voice) {
+            return "\(voice.name) · \(quality)"
+        }
+        return voice.name
+    }
+
+    /// Checks the draft can be spoken; if not, explains why and focuses the field.
+    private func validate() -> Bool {
+        if draft.template != nil, draft.trimmedName.isEmpty {
+            hint = "Type who's calling first."
+            focusedField = .name
+            return false
+        }
+        if draft.template == nil, draft.trimmedCustomText.isEmpty {
+            hint = "Type what it should say first."
+            focusedField = .custom
+            return false
+        }
+        if draft.voice == nil {
+            hint = "Choose a voice first."
+            return false
+        }
+        hint = nil
+        return true
+    }
+
+    private func togglePreview() async {
+        if player.isPlaying {
+            player.stop()
+            return
+        }
+        guard validate(), let voice = draft.voice else { return }
+        focusedField = nil
+        isRendering = true
+        defer { isRendering = false }
+        do {
+            let rendered = try await renderer.render(text: draft.phrase, voice: voice,
+                                                     effect: .none, includeTone: false)
+            try player.play(rendered.url)
+        } catch {
+            hint = error.localizedDescription
+        }
+    }
+
+    private func goToStyle() {
+        guard validate() else { return }
+        player.stop()
+        focusedField = nil
+        showStyle = true
+    }
+}
+
+// MARK: - Voice picker
+
+/// Installed voices, grouped. Tapping a voice selects it and speaks the phrase.
+struct VoicePickerView: View {
+    @Binding var selection: String?
+    let samplePhrase: String
+
+    @State private var groups = VoiceLibrary.groups()
+    @State private var speaker = AVSpeechSynthesizer()
+
+    var body: some View {
+        List {
+            voiceSection("Recommended", groups.recommended,
+                         footer: "Sounds a bit robotic? More natural Enhanced and Premium voices are a free download in Settings → Accessibility → Spoken Content → Voices.")
+            voiceSection("Fun voices", groups.fun, footer: nil)
+            voiceSection("Other English accents", groups.otherEnglish, footer: nil)
+        }
+        .navigationTitle("Voice")
+        .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { speaker.stopSpeaking(at: .immediate) }
+    }
+
+    @ViewBuilder
+    private func voiceSection(_ title: String, _ voices: [AVSpeechSynthesisVoice], footer: String?) -> some View {
+        if !voices.isEmpty {
+            Section {
+                ForEach(voices, id: \.identifier) { voice in
+                    row(for: voice)
+                }
+            } header: {
+                Text(title)
+            } footer: {
+                if let footer { Text(footer) }
+            }
+        }
+    }
+
+    private func row(for voice: AVSpeechSynthesisVoice) -> some View {
+        let isSelected = selection == voice.identifier
+        return Button {
+            selection = voice.identifier
+            speak(with: voice)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(voice.name)
+                        .foregroundStyle(.primary)
+                    Text(detail(for: voice))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                        .fontWeight(.semibold)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func detail(for voice: AVSpeechSynthesisVoice) -> String {
+        let accent = VoiceLibrary.accentName(voice)
+        if let quality = VoiceLibrary.qualityLabel(voice) {
+            return "\(accent) · \(quality)"
+        }
+        return accent
+    }
+
+    private func speak(with voice: AVSpeechSynthesisVoice) {
+        speaker.stopSpeaking(at: .immediate)
+        PreviewPlayer.activatePlaybackSession()
+        let text = samplePhrase.isEmpty ? "Hi, I'm \(voice.name)." : samplePhrase
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = voice
+        speaker.speak(utterance)
+    }
+}
+
+// MARK: - Style (next step, not built yet)
+
+struct StylePlaceholderView: View {
+    let draft: RingtoneDraft
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Style it", systemImage: "wand.and.stars")
+        } description: {
+            Text("“\(draft.phrase)”\(draft.voice.map { " · \($0.name)" } ?? "")\n\nEffects and a tone underneath come next.")
+        }
+        .navigationTitle("Style")
+    }
+}
+
+// MARK: - Chips
+
+/// A selectable pill, filled with the accent color when selected.
+struct Chip: View {
+    let title: String
+    var systemImage: String?
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if let systemImage {
+                    Image(systemName: systemImage)
+                }
+                Text(title)
+                    .lineLimit(1)
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .foregroundStyle(isSelected ? Color("AccentForeground") : Color.primary)
+            .background {
+                Capsule().fill(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiarySystemFill)))
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Lays out children left to right, wrapping onto new lines as needed.
+struct ChipFlow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: proposal.width ?? widest, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            if x > bounds.minX, x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        WriteView()
+            .navigationTitle("Create")
+    }
+    .tint(Color("AccentColor"))
+}
