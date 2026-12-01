@@ -122,7 +122,8 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0] Audience & ad content:** decide the age rating (likely 9+ or 12+ — fun-voice ringtone apps attract teens), set AdMob's maximum ad content rating to match
 - [ ] **[v1.0] No impersonation:** announcer presets and effect names must not imitate real people or celebrities ("sounds like [famous person]")
 - [ ] **[v1.0] Analytics & crash reports:** use App Store Connect Analytics and Xcode Organizer crash reports (free, no extra data collection); if feature usage data is needed, add a privacy-friendly service (e.g. TelemetryDeck) and declare it in the privacy details
-- [ ] **[v1.0] Ad placement:** decide whether the edge-to-edge banner touching content and controls is acceptable under AdMob's accidental-click policy
+- [x] **[v1.0] Ad placement:** checked against AdMob's banner guidance (keep banners clear of navigation/menu bars, don't sandwich between content and navigation, reserve a fixed space, never float). The banner is anchored at the bottom below the tab bar, in its own fixed slot, separated by a divider and a 10pt non-tappable gap
+- [ ] **[v1.0] Watch for accidental clicks after launch:** if AdMob shows Confirmed Click or an unusually high click rate, move the banner further from the tab bar
 
 ## 3. Tones library
 
@@ -192,7 +193,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0] Accent color:** define a brand color in `AccentColor` and use it instead of system blue
 - [ ] **[v1.0] Dark mode & contrast:** check every screen in dark mode; text at ≥4.5:1 contrast
 - [x] **[v1.0] Remove the splash screen:** removed (`SplashScreenView` deleted); the main screen shows as soon as the app starts, and the banner loads into its reserved space
-- [ ] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls — one shared adaptive banner now sits below the tab bar; confirm against AdMob's accidental-click policy
+- [x] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls — one shared adaptive banner below the tab bar, with a divider and a 10pt gap (see Ad placement in section 2)
 
 ## 10. Onboarding & polish
 
