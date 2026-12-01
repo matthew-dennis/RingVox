@@ -128,6 +128,10 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
         }
         let totalDuration = min(leadIn + voiceDuration + tail, maxDuration)
 
+        // Robot is processed directly on the samples (ring modulation); the
+        // pitch effects run as audio units in the engine below.
+        let voice = effect == .robot ? (VoiceDSP.robot(speech) ?? speech) : speech
+
         let engine = AVAudioEngine()
 
         // Voice chain: player → effect → main mixer
@@ -135,15 +139,8 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
         engine.attach(voicePlayer)
         var lastNode: AVAudioNode = voicePlayer
         switch effect {
-        case .none:
+        case .none, .robot:
             break
-        case .robot:
-            let distortion = AVAudioUnitDistortion()
-            distortion.loadFactoryPreset(.speechAlienChatter)
-            distortion.wetDryMix = 55
-            engine.attach(distortion)
-            engine.connect(lastNode, to: distortion, format: speechFormat)
-            lastNode = distortion
         case .chipmunk, .deep:
             let timePitch = AVAudioUnitTimePitch()
             timePitch.pitch = effect == .chipmunk ? 800 : -550
@@ -172,7 +169,7 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
         try engine.start()
 
         voicePlayer.scheduleBuffer(
-            speech,
+            voice,
             at: AVAudioTime(sampleTime: AVAudioFramePosition(leadIn * speechFormat.sampleRate),
                             atRate: speechFormat.sampleRate)
         )
@@ -288,6 +285,49 @@ nonisolated private final class SpeechCollector: @unchecked Sendable {
         }
         joined.frameLength = total
         return joined
+    }
+}
+
+// MARK: - Voice effects on samples
+
+/// Effects applied directly to the mono float speech buffer.
+nonisolated enum VoiceDSP {
+    /// Classic sci-fi robot: ring modulation (the voice multiplied by a low
+    /// sine "hum") gives the buzzy, metallic tone; a short feedback delay adds
+    /// a tinny resonance, as if speaking through a metal tube.
+    static func robot(_ input: AVAudioPCMBuffer,
+                      carrierFrequency: Double = 50,
+                      resonanceDelay: Double = 0.006,
+                      resonanceFeedback: Float = 0.45) -> AVAudioPCMBuffer? {
+        let frames = Int(input.frameLength)
+        let sampleRate = input.format.sampleRate
+        guard frames > 0,
+              let source = input.floatChannelData?[0],
+              let output = AVAudioPCMBuffer(pcmFormat: input.format, frameCapacity: input.frameLength),
+              let destination = output.floatChannelData?[0] else { return nil }
+        output.frameLength = input.frameLength
+
+        let delayFrames = max(1, Int(resonanceDelay * sampleRate))
+        let phaseStep = 2 * Double.pi * carrierFrequency / sampleRate
+        var inputPeak: Float = 0
+        var outputPeak: Float = 0
+
+        for i in 0..<frames {
+            let x = source[i]
+            inputPeak = max(inputPeak, abs(x))
+            let modulated = x * Float(sin(phaseStep * Double(i)))
+            let echo = i >= delayFrames ? destination[i - delayFrames] * resonanceFeedback : 0
+            let y = modulated + echo
+            destination[i] = y
+            outputPeak = max(outputPeak, abs(y))
+        }
+
+        // Match the original loudness so Robot isn't quieter or clipping
+        if outputPeak > 0, inputPeak > 0 {
+            let gain = inputPeak / outputPeak
+            for i in 0..<frames { destination[i] *= gain }
+        }
+        return output
     }
 }
 
