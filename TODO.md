@@ -202,7 +202,7 @@ These can stop App Store approval or cut ad revenue.
 - [ ] **[v1.0] Tab bar & navigation:** Create / Tones / My Sounds with `NavigationStack` and native large titles; settings in the toolbar — skeleton done (placeholder screens, gear opens Settings); fills in as each screen is built
 - [ ] **[v1.0] Create screens:** build the Write → Style → Set screens from the mockup; one primary button per screen
 - [ ] **[v1.0] Lists:** Tones and My Sounds as clean grouped lists with play and "Set as ringtone" actions (replaces the soundboard grid)
-- [ ] **[v1.0] Accent color:** set `AccentColor` to coral with Any/Dark appearances (`#D2441F` / `#FF6E4D`, see Look in section 1) and add the effect colors to the asset catalog; check every screen uses them instead of system blue
+- [ ] **[v1.0] Accent color:** ✓ `AccentColor` set to coral with Any/Dark appearances (`#D2441F` / `#FF6E4D`, see Look in section 1), applied with `.tint` at the app root (the build setting alone left controls blue). Remaining: add the effect colors to the asset catalog with the Style screen; check every screen uses them instead of system blue
 - [ ] **[v1.0] Dark mode & contrast:** check every screen in dark mode; text at ≥4.5:1 contrast
 - [x] **[v1.0] Remove the splash screen:** removed (`SplashScreenView` deleted); the main screen shows as soon as the app starts, and the banner loads into its reserved space
 - [x] **[v1.0] Banner placement:** content first, ad at the bottom, never covering controls — one shared adaptive banner below the tab bar, with a divider (see Ad placement in section 2)

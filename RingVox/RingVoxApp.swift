@@ -32,6 +32,10 @@ struct RingVoxApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                // Brand accent (coral, with a lighter shade in dark mode) from the
+                // asset catalog. Applied explicitly: the build setting alone left
+                // controls in system blue.
+                .tint(Color("AccentColor"))
         }
     }
 }
