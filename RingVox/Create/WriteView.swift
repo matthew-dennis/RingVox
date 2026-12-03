@@ -278,13 +278,19 @@ struct WriteView: View {
 
 // MARK: - Voice picker
 
-/// Installed voices, grouped. Tapping a voice selects it and speaks the phrase.
+/// Installed voices, grouped. Tapping a voice selects it and plays the phrase
+/// in that voice. Samples are rendered to a file first (like Preview), so no
+/// voice cuts off the start of the phrase while it loads; each is remembered.
 struct VoicePickerView: View {
     @Binding var selection: String?
     let samplePhrase: String
 
     @State private var groups = VoiceLibrary.groups()
-    @State private var speaker = AVSpeechSynthesizer()
+    @State private var player = PreviewPlayer()
+    /// Rendered samples by voice identifier.
+    @State private var samples: [String: URL] = [:]
+    /// The voice whose sample is being prepared.
+    @State private var preparingID: String?
 
     var body: some View {
         List {
@@ -295,9 +301,7 @@ struct VoicePickerView: View {
         }
         .navigationTitle("Voice")
         .navigationBarTitleDisplayMode(.inline)
-        // Get audio ready up front, so the first sample doesn't lose its first word
-        .onAppear { PreviewPlayer.activatePlaybackSession() }
-        .onDisappear { speaker.stopSpeaking(at: .immediate) }
+        .onDisappear { player.stop() }
     }
 
     @ViewBuilder
@@ -319,7 +323,7 @@ struct VoicePickerView: View {
         let isSelected = selection == voice.identifier
         return Button {
             selection = voice.identifier
-            speak(with: voice)
+            Task { await playSample(for: voice) }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -330,7 +334,9 @@ struct VoicePickerView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                if isSelected {
+                if preparingID == voice.identifier {
+                    ProgressView()
+                } else if isSelected {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
                         .fontWeight(.semibold)
@@ -350,16 +356,27 @@ struct VoicePickerView: View {
         return accent
     }
 
-    private func speak(with voice: AVSpeechSynthesisVoice) {
-        speaker.stopSpeaking(at: .immediate)
-        PreviewPlayer.activatePlaybackSession()
+    private func playSample(for voice: AVSpeechSynthesisVoice) async {
+        player.stop()
+        let id = voice.identifier
+        if let url = samples[id] {
+            try? player.play(url)
+            return
+        }
+        preparingID = id
+        defer { if preparingID == id { preparingID = nil } }
         let text = samplePhrase.isEmpty ? "Hi, I'm \(voice.name)." : samplePhrase
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = voice
-        // A short pause before speaking: starting the instant audio switches on
-        // (or right after stopping the previous sample) can swallow the first word
-        utterance.preUtteranceDelay = 0.15
-        speaker.speak(utterance)
+        // A file per voice, so quick taps on different voices don't collide
+        let outputName = "sample-\(abs(id.hashValue))"
+        guard let rendered = try? await AnnouncerRenderer().render(text: text, voice: voice,
+                                                                   effect: .none, includeTone: false,
+                                                                   outputName: outputName)
+        else { return }
+        samples[id] = rendered.url
+        // Only play if this is still the voice the user tapped last
+        if selection == id {
+            try? player.play(rendered.url)
+        }
     }
 }
 

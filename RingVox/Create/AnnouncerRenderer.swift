@@ -102,12 +102,13 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
                 effect: VoiceEffect,
                 includeTone: Bool,
                 robot: RobotSettings = .standard,
-                chipmunkSpeed: Double = VoiceDSP.chipmunkSpeed) async throws -> RenderedRingtone {
+                chipmunkSpeed: Double = VoiceDSP.chipmunkSpeed,
+                outputName: String? = nil) async throws -> RenderedRingtone {
         let phrase = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !phrase.isEmpty else { throw AnnouncerRenderError.emptyText }
 
         let speech = try await synthesize(phrase, voice: voice)
-        let url = Self.outputURL(for: phrase)
+        let url = Self.outputURL(for: outputName ?? phrase)
         let duration = try Self.mix(speech: speech, effect: effect, includeTone: includeTone,
                                     robot: robot, chipmunkSpeed: chipmunkSpeed, to: url)
         let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
