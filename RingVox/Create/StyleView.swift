@@ -12,6 +12,8 @@ struct StyleView: View {
     @Bindable var draft: RingtoneDraft
     /// Passed on to Set: returns to Write with a fresh draft.
     var onMakeAnother: () -> Void = {}
+    var finishTitle = "Make another"
+    var finishIcon = "plus.circle"
 
     @State private var player = PreviewPlayer()
     @State private var rendered: RenderedRingtone?
@@ -61,7 +63,8 @@ struct StyleView: View {
         }
         .navigationDestination(isPresented: $showSet) {
             if let rendered {
-                SetView(draft: draft, rendered: rendered, onMakeAnother: onMakeAnother)
+                SetView(draft: draft, rendered: rendered, onMakeAnother: onMakeAnother,
+                        finishTitle: finishTitle, finishIcon: finishIcon)
             }
         }
         .task { requestRender() }

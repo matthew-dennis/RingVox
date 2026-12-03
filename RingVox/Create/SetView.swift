@@ -12,8 +12,10 @@ import AVFoundation
 struct SetView: View {
     let draft: RingtoneDraft
     let rendered: RenderedRingtone
-    /// Returns to Write with a fresh draft.
+    /// Returns to Write with a fresh draft (or, when editing, back to My Sounds).
     let onMakeAnother: () -> Void
+    var finishTitle = "Make another"
+    var finishIcon = "plus.circle"
 
     @State private var saved: SavedSound?
     @State private var saveError: String?
@@ -92,7 +94,7 @@ struct SetView: View {
                     player.stop()
                     onMakeAnother()
                 } label: {
-                    Label("Make another", systemImage: "plus.circle")
+                    Label(finishTitle, systemImage: finishIcon)
                 }
             }
         }
@@ -144,17 +146,19 @@ struct SetView: View {
     private func saveIfNeeded() -> URL {
         let library = SoundLibrary.shared
         if draft.savedSignature == draft.signature,
-           let existing = library.sounds.first(where: { $0.title == draft.phrase }) {
+           let existing = library.sounds.first(where: { $0.id == draft.savedSoundID }) {
             saved = existing
             return existing.url
         }
         do {
-            let sound = try library.add(fileAt: rendered.url, title: draft.phrase,
+            let sound = try library.add(fileAt: rendered.url, title: draft.saveTitle,
                                         voiceName: draft.voiceLabel,
                                         effect: draft.effect, hasTone: draft.includeTone,
-                                        duration: rendered.duration)
+                                        duration: rendered.duration,
+                                        recipe: draft.makeRecipe(library: library))
             saved = sound
             draft.savedSignature = draft.signature
+            draft.savedSoundID = sound.id
             saveError = nil
             return sound.url
         } catch {

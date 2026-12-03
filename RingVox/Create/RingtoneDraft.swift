@@ -86,10 +86,64 @@ final class RingtoneDraft {
     /// What was last saved to My Sounds, so going back and forward without
     /// changes doesn't save a duplicate.
     var savedSignature: String?
+    /// The My Sounds entry saved from these choices.
+    var savedSoundID: UUID?
+    /// When editing a renamed announcer ringtone: the name to save under
+    /// (the spoken phrase stays the same).
+    var titleOverride: String?
+
+    /// The saved sound's name (and file name).
+    var saveTitle: String { titleOverride ?? phrase }
 
     /// Identifies the current choices (phrase, voice, effect, tone).
     var signature: String {
         "\(source)|\(phrase)|\(voiceID ?? "")|\(recordingURL?.lastPathComponent ?? "")|\(trimStart)|\(trimEnd)|\(effect.rawValue)|\(includeTone)"
+    }
+
+    /// The recipe to store with the saved sound, so it can be edited later.
+    /// Saves the kept part of a recording or import alongside it.
+    func makeRecipe(library: SoundLibrary) -> SoundRecipe {
+        var sourceFileName: String?
+        if usesAudioFile, let url = recordingURL {
+            sourceFileName = library.saveSource(from: url, start: trimStart, end: trimEnd)
+        }
+        let kind: SoundRecipe.Kind
+        switch source {
+        case .announcer: kind = .announcer
+        case .recording: kind = .recording
+        case .imported: kind = .imported
+        }
+        return SoundRecipe(kind: kind, phrase: phrase,
+                           voiceID: source == .announcer ? voiceID : nil,
+                           sourceFileName: sourceFileName,
+                           effect: effect.rawValue, hasTone: includeTone)
+    }
+
+    /// A draft that reopens a saved sound in Style (its effect and tone can be
+    /// changed; saving makes a new version).
+    static func editing(_ sound: SavedSound) -> RingtoneDraft? {
+        guard sound.isEditable, let recipe = sound.recipe else { return nil }
+        let draft = RingtoneDraft()
+        draft.effect = VoiceEffect(rawValue: recipe.effect) ?? .none
+        draft.includeTone = recipe.hasTone
+        switch recipe.kind {
+        case .announcer:
+            draft.source = .announcer
+            draft.template = nil
+            draft.customText = recipe.phrase
+            draft.voiceID = recipe.voiceID
+            if sound.title != recipe.phrase { draft.titleOverride = sound.title }
+        case .recording, .imported:
+            guard let url = sound.sourceURL else { return nil }
+            draft.source = recipe.kind == .recording ? .recording : .imported
+            draft.recordingURL = url
+            let duration = RecordingLoader.duration(of: url)
+            draft.recordingDuration = duration
+            draft.trimStart = 0
+            draft.trimEnd = duration
+            draft.recordingTitle = sound.title
+        }
+        return draft
     }
 
     /// Clears the draft for the next ringtone, keeping the chosen voice.
@@ -100,6 +154,8 @@ final class RingtoneDraft {
         effect = .none
         includeTone = true
         savedSignature = nil
+        savedSoundID = nil
+        titleOverride = nil
         source = .announcer
         recordingURL = nil
         recordingDuration = 0

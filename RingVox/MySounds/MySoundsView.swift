@@ -2,8 +2,9 @@
 //  MySoundsView.swift
 //  RingVox
 //
-//  The user's saved ringtones: play, set as ringtone, swipe to delete.
-//  (Rename and edit come later.)
+//  The user's saved ringtones: play, set as ringtone, rename, edit (reopen
+//  in Style and save a new version) and delete. Swipe left or long-press a
+//  ringtone for its actions.
 
 import SwiftUI
 
@@ -11,6 +12,11 @@ struct MySoundsView: View {
     @State private var player = PreviewPlayer()
     @State private var playingID: UUID?
     @State private var shareItem: ShareableURL?
+    @State private var renaming: SavedSound?
+    @State private var renameText = ""
+    @State private var editingDraft: RingtoneDraft?
+    @State private var showEditor = false
+    @State private var errorText: String?
 
     private var library: SoundLibrary { .shared }
 
@@ -26,13 +32,52 @@ struct MySoundsView: View {
                 List {
                     ForEach(library.sounds) { sound in
                         row(for: sound)
-                    }
-                    .onDelete { offsets in
-                        for index in offsets {
-                            let sound = library.sounds[index]
-                            if playingID == sound.id { player.stop() }
-                            library.delete(sound)
-                        }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    delete(sound)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                if sound.isEditable {
+                                    Button {
+                                        edit(sound)
+                                    } label: {
+                                        Label("Edit", systemImage: "slider.horizontal.3")
+                                    }
+                                    .tint(.blue)
+                                }
+                                Button {
+                                    startRenaming(sound)
+                                } label: {
+                                    Label("Rename", systemImage: "pencil")
+                                }
+                                .tint(.gray)
+                            }
+                            .contextMenu {
+                                Button {
+                                    player.stop()
+                                    shareItem = ShareableURL(url: sound.url)
+                                } label: {
+                                    Label("Set as ringtone", systemImage: "bell")
+                                }
+                                Button {
+                                    startRenaming(sound)
+                                } label: {
+                                    Label("Rename", systemImage: "pencil")
+                                }
+                                if sound.isEditable {
+                                    Button {
+                                        edit(sound)
+                                    } label: {
+                                        Label("Edit", systemImage: "slider.horizontal.3")
+                                    }
+                                }
+                                Button(role: .destructive) {
+                                    delete(sound)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
                     }
                 }
             }
@@ -40,10 +85,63 @@ struct MySoundsView: View {
         .sheet(item: $shareItem) { item in
             ShareSheet(activityItems: [item.url])
         }
+        .alert("Rename", isPresented: Binding(get: { renaming != nil },
+                                              set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $renameText)
+            Button("Save") { finishRenaming() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The new name also shows in Settings → Sounds & Haptics after you set it again.")
+        }
+        .alert("Something went wrong",
+               isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorText ?? "")
+        }
+        .navigationDestination(isPresented: $showEditor) {
+            if let editingDraft {
+                StyleView(draft: editingDraft,
+                          onMakeAnother: { showEditor = false },
+                          finishTitle: "Back to My Sounds",
+                          finishIcon: "music.note.list")
+            }
+        }
         .onChange(of: player.isPlaying) { _, isPlaying in
             if !isPlaying { playingID = nil }
         }
         .onDisappear { player.stop() }
+    }
+
+    private func delete(_ sound: SavedSound) {
+        if playingID == sound.id { player.stop() }
+        library.delete(sound)
+    }
+
+    private func startRenaming(_ sound: SavedSound) {
+        player.stop()
+        renameText = sound.title
+        renaming = sound
+    }
+
+    private func finishRenaming() {
+        guard let sound = renaming else { return }
+        do {
+            try library.rename(sound, to: renameText)
+        } catch {
+            errorText = "Couldn't rename it. Try a different name."
+        }
+        renaming = nil
+    }
+
+    private func edit(_ sound: SavedSound) {
+        player.stop()
+        guard let draft = RingtoneDraft.editing(sound) else {
+            errorText = "This ringtone can't be edited."
+            return
+        }
+        editingDraft = draft
+        showEditor = true
     }
 
     private func row(for sound: SavedSound) -> some View {
