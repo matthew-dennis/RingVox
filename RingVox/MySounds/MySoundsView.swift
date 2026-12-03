@@ -17,6 +17,8 @@ struct MySoundsView: View {
     @State private var editingDraft: RingtoneDraft?
     @State private var showEditor = false
     @State private var errorText: String?
+    /// The ringtone waiting for "Delete?" to be confirmed.
+    @State private var pendingDelete: SavedSound?
 
     private var library: SoundLibrary { .shared }
 
@@ -32,12 +34,14 @@ struct MySoundsView: View {
                 List {
                     ForEach(library.sounds) { sound in
                         row(for: sound)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    delete(sound)
+                            // No full-swipe delete: deleting always asks first
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button {
+                                    pendingDelete = sound
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
+                                .tint(.red)
                                 if sound.isEditable {
                                     Button {
                                         edit(sound)
@@ -73,10 +77,11 @@ struct MySoundsView: View {
                                     }
                                 }
                                 Button(role: .destructive) {
-                                    delete(sound)
+                                    pendingDelete = sound
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
+                                .tint(.red)
                             }
                     }
                 }
@@ -92,6 +97,18 @@ struct MySoundsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The new name also shows in Settings → Sounds & Haptics after you set it again.")
+        }
+        .confirmationDialog("Delete “\(pendingDelete?.title ?? "")”?",
+                            isPresented: Binding(get: { pendingDelete != nil },
+                                                 set: { if !$0 { pendingDelete = nil } }),
+                            titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                if let sound = pendingDelete { delete(sound) }
+                pendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) { pendingDelete = nil }
+        } message: {
+            Text("It's removed from RingVox. A ringtone you already set in Settings isn't affected.")
         }
         .alert("Something went wrong",
                isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
