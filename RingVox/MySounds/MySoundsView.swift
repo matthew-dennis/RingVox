@@ -34,8 +34,9 @@ struct MySoundsView: View {
                 List {
                     ForEach(library.sounds) { sound in
                         row(for: sound)
-                            // No full-swipe delete: deleting always asks first
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            // A full swipe triggers Delete, which always asks first
+                            // (like Messages)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button {
                                     pendingDelete = sound
                                 } label: {
