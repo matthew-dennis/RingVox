@@ -295,6 +295,8 @@ struct VoicePickerView: View {
         }
         .navigationTitle("Voice")
         .navigationBarTitleDisplayMode(.inline)
+        // Get audio ready up front, so the first sample doesn't lose its first word
+        .onAppear { PreviewPlayer.activatePlaybackSession() }
         .onDisappear { speaker.stopSpeaking(at: .immediate) }
     }
 
@@ -354,6 +356,9 @@ struct VoicePickerView: View {
         let text = samplePhrase.isEmpty ? "Hi, I'm \(voice.name)." : samplePhrase
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
+        // A short pause before speaking: starting the instant audio switches on
+        // (or right after stopping the previous sample) can swallow the first word
+        utterance.preUtteranceDelay = 0.15
         speaker.speak(utterance)
     }
 }
