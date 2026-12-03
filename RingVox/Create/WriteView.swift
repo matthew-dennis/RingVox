@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AVFoundation
+import UniformTypeIdentifiers
 
 struct WriteView: View {
     @State private var draft = RingtoneDraft()
@@ -18,7 +19,10 @@ struct WriteView: View {
     /// SwiftUI honors only one `navigationDestination(isPresented:)` per view.
     @State private var route: Route?
 
-    private enum Route: Hashable { case style, record }
+    private enum Route: Hashable { case style, record, trim }
+
+    @State private var showImporter = false
+    @State private var importError: String?
     @FocusState private var focusedField: Field?
 
     private enum Field { case name, custom }
@@ -73,10 +77,17 @@ struct WriteView: View {
                 } label: {
                     Label("Record your own voice", systemImage: "mic")
                 }
+                Button {
+                    player.stop()
+                    focusedField = nil
+                    showImporter = true
+                } label: {
+                    Label("Import an audio file", systemImage: "square.and.arrow.down")
+                }
             } header: {
                 Text("Or use your own voice")
             } footer: {
-                Text("Record yourself saying anything, trim it, then add an effect.")
+                Text("Record yourself saying anything, or import a sound from Files. Trim it, then add an effect.")
             }
         }
         .scrollDismissesKeyboard(.interactively)
@@ -93,7 +104,19 @@ struct WriteView: View {
             switch route {
             case .style: StyleView(draft: draft, onMakeAnother: makeAnother)
             case .record: RecordView(draft: draft, onMakeAnother: makeAnother)
+            case .trim: TrimView(draft: draft, onMakeAnother: makeAnother)
             }
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio]) { result in
+            if case .success(let url) = result {
+                importAudio(from: url)
+            }
+        }
+        .alert("Couldn't open that file",
+               isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(importError ?? "")
         }
         .onAppear {
             if draft.voiceID == nil {
@@ -212,6 +235,38 @@ struct WriteView: View {
         player.stop()
         focusedField = nil
         route = .style
+    }
+
+    /// Copies the picked file into the app, checks it can be read (songs
+    /// bought with copy protection can't), then opens Trim.
+    private func importAudio(from url: URL) {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+
+        let ext = url.pathExtension.isEmpty ? "m4a" : url.pathExtension
+        let copy = FileManager.default.temporaryDirectory
+            .appendingPathComponent("import-\(UUID().uuidString).\(ext)")
+        do {
+            try FileManager.default.copyItem(at: url, to: copy)
+        } catch {
+            importError = "RingVox couldn't copy that file. Try saving it to On My iPhone first."
+            return
+        }
+        let duration = RecordingLoader.duration(of: copy)
+        guard duration > 0.3 else {
+            try? FileManager.default.removeItem(at: copy)
+            importError = "RingVox can't read that file. Pick a DRM-free audio file, like an MP3, M4A or WAV."
+            return
+        }
+
+        draft.source = .imported
+        draft.recordingURL = copy
+        draft.recordingDuration = duration
+        draft.trimStart = 0
+        draft.trimEnd = min(duration, VoiceRecorder.maxKeptLength)
+        draft.recordingTitle = String(url.deletingPathExtension().lastPathComponent.prefix(40))
+        draft.savedSignature = nil
+        route = .trim
     }
 
     /// "Make another" on Set: back to Write with a fresh draft (voice kept).

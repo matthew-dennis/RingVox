@@ -31,12 +31,15 @@ final class RingtoneDraft {
     /// Longest name accepted (keeps phrases short enough for a ringtone).
     static let maxNameLength = 30
 
-    /// Where the voice comes from: a system voice reading the phrase, or the
-    /// user's own recording.
-    enum Source { case announcer, recording }
+    /// Where the sound comes from: a system voice reading the phrase, the
+    /// user's own recording, or an imported audio file.
+    enum Source { case announcer, recording, imported }
     var source: Source = .announcer
 
-    // Recording (source == .recording)
+    /// Recordings and imports both start from an audio file that gets trimmed.
+    var usesAudioFile: Bool { source != .announcer }
+
+    // Recording or imported file (usesAudioFile)
     var recordingURL: URL?
     /// Length of the whole recording, in seconds.
     var recordingDuration: Double = 0
@@ -59,7 +62,7 @@ final class RingtoneDraft {
     /// What the voice will say, or the recording's name; also the saved
     /// sound's title and file name.
     var phrase: String {
-        if source == .recording {
+        if usesAudioFile {
             let title = recordingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
             return title.isEmpty ? "My recording" : title
         }
@@ -69,7 +72,11 @@ final class RingtoneDraft {
 
     /// Who's speaking, e.g. "Samantha" or "Your voice".
     var voiceLabel: String {
-        source == .recording ? "Your voice" : (voice?.name ?? "")
+        switch source {
+        case .announcer: return voice?.name ?? ""
+        case .recording: return "Your voice"
+        case .imported: return "Imported"
+        }
     }
 
     var voice: AVSpeechSynthesisVoice? {

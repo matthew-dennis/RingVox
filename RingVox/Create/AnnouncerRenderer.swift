@@ -162,13 +162,21 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
 
         // Robot, Chipmunk, Echo and Reverse are processed directly on the
         // samples; Deep runs as a pitch-shift audio unit in the engine below.
-        let voice: AVAudioPCMBuffer
+        var voice: AVAudioPCMBuffer
         switch effect {
         case .robot: voice = VoiceDSP.robot(speech, settings: robot) ?? speech
         case .chipmunk: voice = VoiceDSP.speedUp(speech, by: chipmunkSpeed) ?? speech
         case .echo: voice = VoiceDSP.echo(speech) ?? speech
         case .reverse: voice = VoiceDSP.reverse(speech) ?? speech
         case .none, .deep: voice = speech
+        }
+
+        // Echo adds a tail; if that alone pushes a long clip over the limit,
+        // fade the tail out early instead of failing
+        let speechDuration = Double(speech.frameLength) / speechFormat.sampleRate
+        let allowed = maxDuration - leadIn - 0.05
+        if Double(voice.frameLength) / speechFormat.sampleRate > allowed, speechDuration <= allowed {
+            voice = VoiceDSP.fitted(voice, maxSeconds: allowed) ?? voice
         }
 
         let voiceDuration = Double(voice.frameLength) / speechFormat.sampleRate
@@ -507,6 +515,24 @@ extension VoiceDSP {
         if outputPeak > inputPeak, outputPeak > 0 {
             let gain = inputPeak / outputPeak
             for i in 0..<totalFrames { destination[i] *= gain }
+        }
+        return output
+    }
+
+    /// Cuts a buffer to at most `maxSeconds`, fading out the last part.
+    static func fitted(_ input: AVAudioPCMBuffer, maxSeconds: Double, fade: Double = 0.3) -> AVAudioPCMBuffer? {
+        let sampleRate = input.format.sampleRate
+        let frames = min(Int(input.frameLength), Int(maxSeconds * sampleRate))
+        guard frames > 0,
+              let source = input.floatChannelData?[0],
+              let output = AVAudioPCMBuffer(pcmFormat: input.format, frameCapacity: AVAudioFrameCount(frames)),
+              let destination = output.floatChannelData?[0] else { return nil }
+        output.frameLength = AVAudioFrameCount(frames)
+        let fadeFrames = max(1, min(frames, Int(fade * sampleRate)))
+        for i in 0..<frames {
+            let remaining = frames - i
+            let gain: Float = remaining < fadeFrames ? Float(remaining) / Float(fadeFrames) : 1
+            destination[i] = source[i] * gain
         }
         return output
     }

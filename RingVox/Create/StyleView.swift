@@ -188,7 +188,7 @@ struct StyleView: View {
             guard let voice = draft.voice else { throw AnnouncerRenderError.renderFailed }
             return try await renderer.render(text: draft.phrase, voice: voice,
                                              effect: draft.effect, includeTone: draft.includeTone)
-        case .recording:
+        case .recording, .imported:
             guard let url = draft.recordingURL,
                   let recording = RecordingLoader.load(url, start: draft.trimStart, end: draft.trimEnd)
             else { throw AnnouncerRenderError.noSpeech }
@@ -251,26 +251,34 @@ struct PlaybackWaveform: View {
 }
 
 /// Reads an audio file and reduces it to a few loudness peaks for drawing.
+/// Reads in chunks, so long imported songs don't have to fit in memory.
 nonisolated enum WaveformSampler {
     static func peaks(of url: URL, count: Int) -> [Float] {
         guard count > 0,
               let file = try? AVAudioFile(forReading: url),
-              let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat,
-                                            frameCapacity: AVAudioFrameCount(file.length)),
-              (try? file.read(into: buffer)) != nil,
-              let samples = buffer.floatChannelData?[0] else { return [] }
+              file.length > 0 else { return [] }
 
-        let frames = Int(buffer.frameLength)
-        let framesPerBar = max(1, frames / count)
-        var peaks: [Float] = []
-        for bar in 0..<count {
-            let start = bar * framesPerBar
-            let end = min(frames, start + framesPerBar)
-            var peak: Float = 0
-            if start < end {
-                for i in start..<end { peak = max(peak, abs(samples[i])) }
+        let totalFrames = file.length
+        let framesPerBar = max(1, totalFrames / AVAudioFramePosition(count))
+        let chunkSize: AVAudioFrameCount = 32_768
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat,
+                                            frameCapacity: chunkSize) else { return [] }
+
+        var peaks = [Float](repeating: 0, count: count)
+        var position: AVAudioFramePosition = 0
+        while position < totalFrames {
+            buffer.frameLength = 0
+            guard (try? file.read(into: buffer, frameCount: chunkSize)) != nil,
+                  buffer.frameLength > 0,
+                  let channels = buffer.floatChannelData else { break }
+            let channelCount = Int(file.processingFormat.channelCount)
+            for i in 0..<Int(buffer.frameLength) {
+                let bar = min(count - 1, Int((position + AVAudioFramePosition(i)) / framesPerBar))
+                var sample: Float = 0
+                for channel in 0..<channelCount { sample = max(sample, abs(channels[channel][i])) }
+                if sample > peaks[bar] { peaks[bar] = sample }
             }
-            peaks.append(peak)
+            position += AVAudioFramePosition(buffer.frameLength)
         }
         let loudest = peaks.max() ?? 0
         return loudest > 0 ? peaks.map { $0 / loudest } : peaks

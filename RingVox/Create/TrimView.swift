@@ -57,7 +57,7 @@ struct TrimView: View {
             } header: {
                 Text("Keep the best part")
             } footer: {
-                Text("Drag the handles. Ringtones must be under 30 seconds; a short fade is added at each end.")
+                Text("Drag the handles, or drag the highlighted part to move it. Ringtones must be under 30 seconds; a short fade is added at each end.")
             }
         }
         .navigationTitle("Trim")
@@ -139,6 +139,8 @@ struct TrimWaveform: View {
     let playhead: Double?
 
     private let handleWidth: CGFloat = 14
+    /// Where the selection started when a slide began (dragging the kept part).
+    @State private var slideOrigin: (start: Double, end: Double)?
 
     var body: some View {
         GeometryReader { geometry in
@@ -159,12 +161,23 @@ struct TrimWaveform: View {
                 .padding(.horizontal, handleWidth / 2)
                 .frame(maxHeight: .infinity)
 
-                // Selection outline
+                // Selection outline; drag inside it to slide the kept part
                 RoundedRectangle(cornerRadius: 6)
                     .strokeBorder(.tint, lineWidth: 2)
+                    .contentShape(Rectangle())
                     .frame(width: max(handleWidth, endX - startX + handleWidth))
                     .offset(x: startX)
-                    .allowsHitTesting(false)
+                    .gesture(DragGesture(minimumDistance: 4, coordinateSpace: .named("trim"))
+                        .onChanged { value in
+                            let origin = slideOrigin ?? (start, end)
+                            slideOrigin = origin
+                            let shift = time(for: value.translation.width, width: width)
+                            let length = origin.end - origin.start
+                            let newStart = min(max(0, origin.start + shift), duration - length)
+                            start = newStart
+                            end = newStart + length
+                        }
+                        .onEnded { _ in slideOrigin = nil })
 
                 // Playhead
                 if let playhead {
@@ -179,32 +192,44 @@ struct TrimWaveform: View {
                     .offset(x: startX)
                     .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("trim")).onChanged { value in
                         let time = self.time(for: value.location.x - handleWidth / 2, width: width)
-                        start = min(max(0, time, end - maxLength), end - minLength)
+                        moveStart(to: time)
                     })
                     .accessibilityElement()
                     .accessibilityLabel("Start")
                     .accessibilityValue(String(format: "%.1f seconds", start))
                     .accessibilityAdjustableAction { direction in
-                        let step = direction == .increment ? 0.1 : -0.1
-                        start = min(max(0, start + step, end - maxLength), end - minLength)
+                        moveStart(to: start + (direction == .increment ? 0.1 : -0.1))
                     }
 
                 handle
                     .offset(x: endX)
                     .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("trim")).onChanged { value in
                         let time = self.time(for: value.location.x - handleWidth / 2, width: width)
-                        end = max(min(duration, time, start + maxLength), start + minLength)
+                        moveEnd(to: time)
                     })
                     .accessibilityElement()
                     .accessibilityLabel("End")
                     .accessibilityValue(String(format: "%.1f seconds", end))
                     .accessibilityAdjustableAction { direction in
-                        let step = direction == .increment ? 0.1 : -0.1
-                        end = max(min(duration, end + step, start + maxLength), start + minLength)
+                        moveEnd(to: end + (direction == .increment ? 0.1 : -0.1))
                     }
             }
             .coordinateSpace(.named("trim"))
         }
+    }
+
+    /// Moves the start; if the kept part would get too long, the end follows.
+    private func moveStart(to time: Double) {
+        let newStart = min(max(0, time), end - minLength)
+        start = newStart
+        if end - newStart > maxLength { end = newStart + maxLength }
+    }
+
+    /// Moves the end; if the kept part would get too long, the start follows.
+    private func moveEnd(to time: Double) {
+        let newEnd = max(min(duration, time), start + minLength)
+        end = newEnd
+        if newEnd - start > maxLength { start = newEnd - maxLength }
     }
 
     private var handle: some View {
