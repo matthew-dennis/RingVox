@@ -31,6 +31,20 @@ final class RingtoneDraft {
     /// Longest name accepted (keeps phrases short enough for a ringtone).
     static let maxNameLength = 30
 
+    /// Where the voice comes from: a system voice reading the phrase, or the
+    /// user's own recording.
+    enum Source { case announcer, recording }
+    var source: Source = .announcer
+
+    // Recording (source == .recording)
+    var recordingURL: URL?
+    /// Length of the whole recording, in seconds.
+    var recordingDuration: Double = 0
+    /// The kept part of the recording, in seconds.
+    var trimStart: Double = 0
+    var trimEnd: Double = 0
+    var recordingTitle = ""
+
     var name = ""
     /// The chosen template; nil means the user writes their own phrase.
     var template: PhraseTemplate? = PhraseTemplate.all.first
@@ -42,10 +56,20 @@ final class RingtoneDraft {
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     var trimmedCustomText: String { customText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// What the voice will say.
+    /// What the voice will say, or the recording's name; also the saved
+    /// sound's title and file name.
     var phrase: String {
+        if source == .recording {
+            let title = recordingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+            return title.isEmpty ? "My recording" : title
+        }
         if let template { return template.phrase(for: trimmedName) }
         return trimmedCustomText
+    }
+
+    /// Who's speaking, e.g. "Samantha" or "Your voice".
+    var voiceLabel: String {
+        source == .recording ? "Your voice" : (voice?.name ?? "")
     }
 
     var voice: AVSpeechSynthesisVoice? {
@@ -58,7 +82,7 @@ final class RingtoneDraft {
 
     /// Identifies the current choices (phrase, voice, effect, tone).
     var signature: String {
-        "\(phrase)|\(voiceID ?? "")|\(effect.rawValue)|\(includeTone)"
+        "\(source)|\(phrase)|\(voiceID ?? "")|\(recordingURL?.lastPathComponent ?? "")|\(trimStart)|\(trimEnd)|\(effect.rawValue)|\(includeTone)"
     }
 
     /// Clears the draft for the next ringtone, keeping the chosen voice.
@@ -69,5 +93,11 @@ final class RingtoneDraft {
         effect = .none
         includeTone = true
         savedSignature = nil
+        source = .announcer
+        recordingURL = nil
+        recordingDuration = 0
+        trimStart = 0
+        trimEnd = 0
+        recordingTitle = ""
     }
 }

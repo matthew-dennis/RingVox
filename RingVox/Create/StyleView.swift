@@ -120,7 +120,7 @@ struct StyleView: View {
 
     private var subtitle: String {
         var parts: [String] = []
-        if let voice = draft.voice { parts.append(voice.name) }
+        parts.append(draft.voiceLabel)
         parts.append(draft.effect.rawValue)
         parts.append(draft.includeTone ? "Chime" : "No tone")
         if let rendered { parts.append(String(format: "%.1f s", rendered.duration)) }
@@ -160,16 +160,13 @@ struct StyleView: View {
     }
 
     private func renderLoop() async {
-        guard let voice = draft.voice else { return }
         isRendering = true
         player.stop()
         repeat {
             needsRerender = false
             let renderer = AnnouncerRenderer()
             do {
-                let result = try await renderer.render(text: draft.phrase, voice: voice,
-                                                       effect: draft.effect,
-                                                       includeTone: draft.includeTone)
+                let result = try await render(with: renderer)
                 rendered = result
                 peaks = WaveformSampler.peaks(of: result.url, count: 48)
                 errorText = nil
@@ -181,6 +178,22 @@ struct StyleView: View {
         isRendering = false
         if let rendered {
             try? player.play(rendered.url)
+        }
+    }
+
+    /// Renders the announcer phrase, or the trimmed recording.
+    private func render(with renderer: AnnouncerRenderer) async throws -> RenderedRingtone {
+        switch draft.source {
+        case .announcer:
+            guard let voice = draft.voice else { throw AnnouncerRenderError.renderFailed }
+            return try await renderer.render(text: draft.phrase, voice: voice,
+                                             effect: draft.effect, includeTone: draft.includeTone)
+        case .recording:
+            guard let url = draft.recordingURL,
+                  let recording = RecordingLoader.load(url, start: draft.trimStart, end: draft.trimEnd)
+            else { throw AnnouncerRenderError.noSpeech }
+            return try renderer.render(recording: recording, title: draft.phrase,
+                                       effect: draft.effect, includeTone: draft.includeTone)
         }
     }
 

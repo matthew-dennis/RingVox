@@ -14,7 +14,11 @@ struct WriteView: View {
     @State private var player = PreviewPlayer()
     @State private var isRendering = false
     @State private var hint: String?
-    @State private var showStyle = false
+    /// The next screen, if one is open. One destination for both, since
+    /// SwiftUI honors only one `navigationDestination(isPresented:)` per view.
+    @State private var route: Route?
+
+    private enum Route: Hashable { case style, record }
     @FocusState private var focusedField: Field?
 
     private enum Field { case name, custom }
@@ -60,6 +64,20 @@ struct WriteView: View {
                     LabeledContent("Voice", value: voiceSummary)
                 }
             }
+
+            Section {
+                Button {
+                    player.stop()
+                    focusedField = nil
+                    route = .record
+                } label: {
+                    Label("Record your own voice", systemImage: "mic")
+                }
+            } header: {
+                Text("Or use your own voice")
+            } footer: {
+                Text("Record yourself saying anything, trim it, then add an effect.")
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom) {
@@ -71,11 +89,10 @@ struct WriteView: View {
                 Button("Done") { focusedField = nil }
             }
         }
-        .navigationDestination(isPresented: $showStyle) {
-            StyleView(draft: draft) {
-                // Make another: back to Write with a fresh draft (voice kept)
-                showStyle = false
-                draft.resetForNextRingtone()
+        .navigationDestination(item: $route) { route in
+            switch route {
+            case .style: StyleView(draft: draft, onMakeAnother: makeAnother)
+            case .record: RecordView(draft: draft, onMakeAnother: makeAnother)
             }
         }
         .onAppear {
@@ -189,10 +206,18 @@ struct WriteView: View {
     }
 
     private func goToStyle() {
+        // Coming back from a recording, the typed phrase is used again
+        draft.source = .announcer
         guard validate() else { return }
         player.stop()
         focusedField = nil
-        showStyle = true
+        route = .style
+    }
+
+    /// "Make another" on Set: back to Write with a fresh draft (voice kept).
+    private func makeAnother() {
+        route = nil
+        draft.resetForNextRingtone()
     }
 }
 

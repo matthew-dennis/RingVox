@@ -114,6 +114,21 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
         return RenderedRingtone(url: url, duration: duration, fileSize: size, voiceName: voice.name)
     }
 
+    /// Renders a recording (already trimmed and faded, mono float) with an
+    /// effect and optional tone to an M4A file named after `title`.
+    func render(recording: AVAudioPCMBuffer,
+                title: String,
+                effect: VoiceEffect,
+                includeTone: Bool,
+                robot: RobotSettings = .standard,
+                chipmunkSpeed: Double = VoiceDSP.chipmunkSpeed) throws -> RenderedRingtone {
+        let url = Self.outputURL(for: title)
+        let duration = try Self.mix(speech: recording, effect: effect, includeTone: includeTone,
+                                    robot: robot, chipmunkSpeed: chipmunkSpeed, to: url)
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
+        return RenderedRingtone(url: url, duration: duration, fileSize: size, voiceName: "Your voice")
+    }
+
     // MARK: - Speech
 
     /// Collects the synthesizer's audio into one float buffer.
@@ -254,6 +269,53 @@ nonisolated final class AnnouncerRenderer: @unchecked Sendable {
             .prefix(40)
         let name = cleaned.isEmpty ? "RingVox" : String(cleaned)
         return FileManager.default.temporaryDirectory.appendingPathComponent("\(name).m4a")
+    }
+}
+
+// MARK: - Recordings
+
+nonisolated enum RecordingLoader {
+    /// Short fade at each end of a trimmed recording so it doesn't click.
+    static let fade: Double = 0.03
+
+    /// Loads `start…end` seconds of a recording as one mono float buffer,
+    /// with short fades in and out.
+    static func load(_ url: URL, start: Double, end: Double) -> AVAudioPCMBuffer? {
+        guard let file = try? AVAudioFile(forReading: url) else { return nil }
+        let format = file.processingFormat
+        let sampleRate = format.sampleRate
+        let totalFrames = AVAudioFramePosition(file.length)
+        let startFrame = max(0, min(totalFrames, AVAudioFramePosition(start * sampleRate)))
+        let endFrame = max(startFrame, min(totalFrames, AVAudioFramePosition(end * sampleRate)))
+        let count = AVAudioFrameCount(endFrame - startFrame)
+        guard count > 0,
+              let source = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: count) else { return nil }
+        file.framePosition = startFrame
+        guard (try? file.read(into: source, frameCount: count)) != nil,
+              let channels = source.floatChannelData,
+              let monoFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let mono = AVAudioPCMBuffer(pcmFormat: monoFormat, frameCapacity: source.frameLength),
+              let destination = mono.floatChannelData?[0] else { return nil }
+
+        let frames = Int(source.frameLength)
+        let channelCount = Int(format.channelCount)
+        mono.frameLength = source.frameLength
+        let fadeFrames = max(1, min(frames / 2, Int(fade * sampleRate)))
+        for i in 0..<frames {
+            var sum: Float = 0
+            for channel in 0..<channelCount { sum += channels[channel][i] }
+            var sample = sum / Float(channelCount)
+            if i < fadeFrames { sample *= Float(i) / Float(fadeFrames) }
+            if i >= frames - fadeFrames { sample *= Float(frames - 1 - i) / Float(fadeFrames) }
+            destination[i] = sample
+        }
+        return mono
+    }
+
+    /// Length of a recording in seconds.
+    static func duration(of url: URL) -> Double {
+        guard let file = try? AVAudioFile(forReading: url) else { return 0 }
+        return Double(file.length) / file.processingFormat.sampleRate
     }
 }
 

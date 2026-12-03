@@ -132,7 +132,7 @@ struct SetView: View {
 
     private var subtitle: String {
         var parts: [String] = []
-        if let voice = draft.voice { parts.append(voice.name) }
+        parts.append(draft.voiceLabel)
         parts.append(draft.effect.rawValue)
         parts.append(draft.includeTone ? "Chime" : "No tone")
         parts.append(String(format: "%.1f s", rendered.duration))
@@ -150,7 +150,7 @@ struct SetView: View {
         }
         do {
             let sound = try library.add(fileAt: rendered.url, title: draft.phrase,
-                                        voiceName: draft.voice?.name ?? "",
+                                        voiceName: draft.voiceLabel,
                                         effect: draft.effect, hasTone: draft.includeTone,
                                         duration: rendered.duration)
             saved = sound
